@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dev Login - Role Switcher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .warning strong {
+            color: #856404;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .warning p {
+            color: #856404;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .roles {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .role-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .role-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .role-card.admin { border-color: #dc3545; }
+        .role-card.admin:hover { border-color: #dc3545; box-shadow: 0 5px 15px rgba(220, 53, 69, 0.2); }
+
+        .role-card.manager { border-color: #ffc107; }
+        .role-card.manager:hover { border-color: #ffc107; box-shadow: 0 5px 15px rgba(255, 193, 7, 0.2); }
+
+        .role-card.user { border-color: #28a745; }
+        .role-card.user:hover { border-color: #28a745; box-shadow: 0 5px 15px rgba(40, 167, 69, 0.2); }
+
+        .role-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .role-icon {
+            font-size: 32px;
+            margin-right: 15px;
+        }
+
+        .role-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .role-email {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .role-description {
+            color: #888;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .role-features {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .feature-badge {
+            background: #f0f0f0;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .status {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status.active {
+            display: block;
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            word-break: break-all;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .footer p {
+            color: #999;
+            font-size: 12px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .role-card {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Developer Login</h1>
+            <p>Quick role switching for testing</p>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Development Only</strong>
+            <p>These bypass tokens are for testing purposes only. Never use in production!</p>
+        </div>
+
+        <div class="status" id="status">
+            <div class="status-label">Current Token:</div>
+            <div class="status-value" id="currentToken">None</div>
+        </div>
+
+        <div class="roles">
+            <!-- ADMIN -->
+            <div class="role-card admin" onclick="loginAs('admin')">
+                <div class="role-header">
+                    <div class="role-icon">👑</div>
+                    <div>
+                        <div class="role-title">Administrator</div>
+                        <div class="role-email">admin@devtest.com</div>
+                    </div>
+                </div>
+                <div class="role-description">
+                    Full system access with no company restrictions. Can manage all companies, grant credits, and view system-wide data.
+                </div>
+                <div class="role-features">
+                    <span class="feature-badge">All Companies</span>
+                    <span class="feature-badge">Grant Credits</span>
+                    <span class="feature-badge">System Usage</span>
+                    <span class="feature-badge">No Budget Limits</span>
+                </div>
+            </div>
+
+            <!-- MANAGER -->
+            <div class="role-card manager" onclick="loginAs('manager')">
+                <div class="role-header">
+                    <div class="role-icon">👨‍💼</div>
+                    <div>
+                        <div class="role-title">Manager</div>
+                        <div class="role-email">manager@devtest.com</div>
+                    </div>
+                </div>
+                <div class="role-description">
+                    Company-level management access. Can manage users, set budgets, and view usage within Demo Company.
+                </div>
+                <div class="role-features">
+                    <span class="feature-badge">Manage Users</span>
+                    <span class="feature-badge">Set Budgets</span>
+                    <span class="feature-badge">Company Usage</span>
+                    <span class="feature-badge">Team Oversight</span>
+                </div>
+            </div>
+
+            <!-- USER -->
+            <div class="role-card user" onclick="loginAs('user')">
+                <div class="role-header">
+                    <div class="role-icon">👤</div>
+                    <div>
+                        <div class="role-title">Regular User</div>
+                        <div class="role-email">user@devtest.com</div>
+                    </div>
+                </div>
+                <div class="role-description">
+                    Standard user access. Can use chat, view personal budget and usage, manage own profile.
+                </div>
+                <div class="role-features">
+                    <span class="feature-badge">Chat Access</span>
+                    <span class="feature-badge">View Budget</span>
+                    <span class="feature-badge">Personal Usage</span>
+                    <span class="feature-badge">Profile Settings</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" onclick="goToApp()">Go to App →</button>
+            <button class="btn btn-danger" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="footer">
+            <p>Server: http://localhost:3000</p>
+            <p>Dev Bypass Tokens v1.0</p>
+        </div>
+    </div>
+
+    <script>
+        const tokens = {
+            admin: 'dev-admin-bypass-2024',
+            manager: 'dev-manager-bypass-2024',
+            user: 'dev-user-bypass-2024'
+        };
+
+        function loginAs(role) {
+            const token = tokens[role];
+            localStorage.setItem('token', token);
+            updateStatus();
+
+            // Show success animation
+            const card = event.currentTarget;
+            card.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                card.style.transform = '';
+            }, 200);
+
+            // Auto redirect after 1 second
+            setTimeout(() => {
+                goToApp();
+            }, 1000);
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            updateStatus();
+        }
+
+        function goToApp() {
+            window.location.href = '/';
+        }
+
+        function updateStatus() {
+            const token = localStorage.getItem('token');
+            const statusDiv = document.getElementById('status');
+            const tokenDiv = document.getElementById('currentToken');
+
+            if (token) {
+                statusDiv.classList.add('active');
+
+                // Find which role
+                let roleName = 'Unknown';
+                for (const [role, t] of Object.entries(tokens)) {
+                    if (t === token) {
+                        roleName = role.charAt(0).toUpperCase() + role.slice(1);
+                        break;
+                    }
+                }
+
+                tokenDiv.textContent = `${roleName} (${token.substring(0, 20)}...)`;
+            } else {
+                statusDiv.classList.remove('active');
+            }
+        }
+
+        // Check status on load
+        updateStatus();
+    </script>
+</body>
+</html>
