@@ -24,11 +24,11 @@
 ---
 
 ## Phase 2: Extract Models ✅
-- [ ] Copy `Conversation.js` to `apps/chat/models/`
-- [ ] Copy `Message.js` to `apps/chat/models/`
-- [ ] Create `apps/chat/models/index.js`
-- [ ] Test models load correctly
-- [ ] **Time: 2 hours**
+- [x] Copy `Conversation.js` to `apps/chat/models/` ✅
+- [x] Copy `Message.js` to `apps/chat/models/` ✅
+- [x] Create `apps/chat/models/index.js` ✅
+- [x] Test models load correctly ✅
+- [x] **Time: 2 hours** ✅ COMPLETE
 
 ---
 
@@ -99,8 +99,8 @@ Ask yourself:
 |-------|--------|---------|-----------|-------|
 | 0 | ✅ | 2025-11-21 20:30 | 2025-11-21 20:45 | Git, backup, baseline done |
 | 1 | ✅ | 2025-11-21 23:30 | 2025-11-21 23:35 | App structure & registry created |
-| 2 | ⬜ | | | Next: Extract models |
-| 3 | ⬜ | | | |
+| 2 | ✅ | 2025-11-21 23:40 | 2025-11-21 23:42 | Models copied & tested |
+| 3 | ⬜ | | | Next: Extract API routes |
 | 4 | ⬜ | | | |
 | 5 | ⬜ | | | |
 | 6 | ⬜ | | | |
@@ -131,5 +131,5 @@ Time spent:
 
 ---
 
-**Current Phase: Phase 2 - Extract Models**
-**Next Step: Copy Conversation and Message models to apps/chat/models/**
+**Current Phase: Phase 3 - Extract API Routes**
+**Next Step: Copy API routes to apps/chat/api/ and create proxies**
