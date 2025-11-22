@@ -2,9 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations('auth.register');
+  const tCommon = useTranslations();
+
   const [formData, setFormData] = useState({
     // Basic Info
     email: "",
@@ -56,25 +61,25 @@ export default function RegisterPage() {
 
     // Length
     if (password.length >= 8) score += 20;
-    else feedback.push("At least 8 characters");
+    else feedback.push(t('password_strength.feedback.length'));
 
     // Uppercase
     if (/[A-Z]/.test(password)) score += 20;
-    else feedback.push("One uppercase letter");
+    else feedback.push(t('password_strength.feedback.uppercase'));
 
     // Lowercase
     if (/[a-z]/.test(password)) score += 20;
-    else feedback.push("One lowercase letter");
+    else feedback.push(t('password_strength.feedback.lowercase'));
 
     // Number
     if (/\d/.test(password)) score += 20;
-    else feedback.push("One number");
+    else feedback.push(t('password_strength.feedback.number'));
 
     // Special char
     if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
       score += 20;
     } else {
-      feedback.push("One special character (recommended)");
+      feedback.push(t('password_strength.feedback.special'));
     }
 
     let strength = "weak";
@@ -92,9 +97,9 @@ export default function RegisterPage() {
 
     setPasswordStrength({
       score,
-      strength,
+      strength: t(`password_strength.${strength}`),
       color,
-      feedback: feedback.length > 0 ? feedback : ["Great password!"],
+      feedback: feedback.length > 0 ? feedback : [t('password_strength.feedback.great')],
     });
   };
 
@@ -104,27 +109,27 @@ export default function RegisterPage() {
 
     // Client-side validation
     if (!formData.name.trim()) {
-      setError("Full name is required");
+      setError(t('validation.name_required'));
       return;
     }
 
     if (!formData.email.trim()) {
-      setError("Email is required");
+      setError(t('validation.email_required'));
       return;
     }
 
     if (!formData.password) {
-      setError("Password is required");
+      setError(t('validation.password_required'));
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match");
+      setError(t('validation.passwords_mismatch'));
       return;
     }
 
     if (!formData.termsAccepted) {
-      setError("You must accept the terms and conditions");
+      setError(t('validation.terms_required'));
       return;
     }
 
@@ -154,11 +159,11 @@ export default function RegisterPage() {
       if (response.ok) {
         setSuccess(true);
       } else {
-        setError(data.error || "Failed to register");
+        setError(data.error || t('validation.registration_failed'));
       }
     } catch (err) {
       console.error("Registration error:", err);
-      setError("Failed to register. Please try again later.");
+      setError(t('validation.registration_error'));
     } finally {
       setLoading(false);
     }
@@ -169,32 +174,31 @@ export default function RegisterPage() {
       <div style={styles.container}>
         <div style={styles.card}>
           <div style={styles.successIcon}>✓</div>
-          <h1 style={styles.title}>Registration Successful!</h1>
+          <h1 style={styles.title}>{t('success_title')}</h1>
           <div style={styles.successBox}>
             <p style={styles.successMessage}>
-              Welcome! Your account has been created.
+              {t('success_message')}
             </p>
             <p style={styles.successMessage}>
-              <strong>Important:</strong> We've sent a verification email to{" "}
+              <strong>{t('success_important')}</strong> {t('success_email_sent')}{" "}
               <strong>{formData.email}</strong>
             </p>
             <p style={styles.successMessage}>
-              Please check your inbox and click the verification link to
-              activate your account.
+              {t('success_check_inbox')}
             </p>
           </div>
           <div style={styles.actions}>
             <button
-              onClick={() => router.push("/login")}
+              onClick={() => router.push(`/${locale}/login`)}
               style={styles.button}
             >
-              Go to Login
+              {t('success_go_to_login')}
             </button>
             <button
-              onClick={() => router.push("/resend-verification")}
+              onClick={() => router.push(`/${locale}/resend-verification`)}
               style={styles.secondaryButton}
             >
-              Didn't receive email?
+              {t('success_no_email')}
             </button>
           </div>
         </div>
@@ -206,10 +210,8 @@ export default function RegisterPage() {
     <div style={styles.container}>
       <div style={styles.card}>
         <div style={styles.header}>
-          <h1 style={styles.title}>Create Account</h1>
-          <p style={styles.subtitle}>
-            Sign up to start using our AI chat platform
-          </p>
+          <h1 style={styles.title}>{t('title')}</h1>
+          <p style={styles.subtitle}>{t('subtitle')}</p>
         </div>
 
         <form onSubmit={handleSubmit} style={styles.form}>
@@ -217,11 +219,11 @@ export default function RegisterPage() {
 
           {/* Account Section */}
           <div style={styles.section}>
-            <h3 style={styles.sectionTitle}>Account Information</h3>
+            <h3 style={styles.sectionTitle}>{t('sections.account')}</h3>
 
             <div style={styles.inputGroup}>
               <label htmlFor="email" style={styles.label}>
-                Email Address *
+                {t('fields.email')} *
               </label>
               <input
                 id="email"
@@ -229,7 +231,7 @@ export default function RegisterPage() {
                 type="email"
                 value={formData.email}
                 onChange={handleChange}
-                placeholder="your.email@company.com"
+                placeholder={t('email_placeholder')}
                 style={styles.input}
                 disabled={loading}
                 required
@@ -239,7 +241,7 @@ export default function RegisterPage() {
             <div style={styles.inputRow}>
               <div style={styles.inputGroup}>
                 <label htmlFor="password" style={styles.label}>
-                  Password *
+                  {t('fields.password')} *
                 </label>
                 <input
                   id="password"
@@ -247,7 +249,7 @@ export default function RegisterPage() {
                   type="password"
                   value={formData.password}
                   onChange={handleChange}
-                  placeholder="Create a strong password"
+                  placeholder={t('password_placeholder')}
                   style={styles.input}
                   disabled={loading}
                   required
@@ -285,7 +287,7 @@ export default function RegisterPage() {
 
               <div style={styles.inputGroup}>
                 <label htmlFor="confirmPassword" style={styles.label}>
-                  Confirm Password *
+                  {t('fields.confirm_password')} *
                 </label>
                 <input
                   id="confirmPassword"
@@ -293,7 +295,7 @@ export default function RegisterPage() {
                   type="password"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  placeholder="Re-enter your password"
+                  placeholder={t('confirm_password_placeholder')}
                   style={styles.input}
                   disabled={loading}
                   required
@@ -304,11 +306,11 @@ export default function RegisterPage() {
 
           {/* Personal Information Section */}
           <div style={styles.section}>
-            <h3 style={styles.sectionTitle}>Personal Information</h3>
+            <h3 style={styles.sectionTitle}>{t('sections.personal')}</h3>
 
             <div style={styles.inputGroup}>
               <label htmlFor="name" style={styles.label}>
-                Full Name *
+                {t('fields.full_name')} *
               </label>
               <input
                 id="name"
@@ -316,7 +318,7 @@ export default function RegisterPage() {
                 type="text"
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="John Doe"
+                placeholder={t('name_placeholder')}
                 style={styles.input}
                 disabled={loading}
                 required
@@ -326,7 +328,7 @@ export default function RegisterPage() {
             <div style={styles.inputRow}>
               <div style={styles.inputGroup}>
                 <label htmlFor="firstName" style={styles.label}>
-                  First Name
+                  {t('fields.first_name')}
                 </label>
                 <input
                   id="firstName"
@@ -334,7 +336,7 @@ export default function RegisterPage() {
                   type="text"
                   value={formData.firstName}
                   onChange={handleChange}
-                  placeholder="John"
+                  placeholder={t('placeholders.first_name')}
                   style={styles.input}
                   disabled={loading}
                 />
@@ -342,7 +344,7 @@ export default function RegisterPage() {
 
               <div style={styles.inputGroup}>
                 <label htmlFor="lastName" style={styles.label}>
-                  Last Name
+                  {t('fields.last_name')}
                 </label>
                 <input
                   id="lastName"
@@ -350,7 +352,7 @@ export default function RegisterPage() {
                   type="text"
                   value={formData.lastName}
                   onChange={handleChange}
-                  placeholder="Doe"
+                  placeholder={t('placeholders.last_name')}
                   style={styles.input}
                   disabled={loading}
                 />
@@ -360,7 +362,7 @@ export default function RegisterPage() {
             <div style={styles.inputRow}>
               <div style={styles.inputGroup}>
                 <label htmlFor="phone" style={styles.label}>
-                  Phone Number
+                  {t('fields.phone')}
                 </label>
                 <input
                   id="phone"
@@ -368,7 +370,7 @@ export default function RegisterPage() {
                   type="tel"
                   value={formData.phone}
                   onChange={handleChange}
-                  placeholder="+1 (555) 123-4567"
+                  placeholder={t('placeholders.phone')}
                   style={styles.input}
                   disabled={loading}
                 />
@@ -376,7 +378,7 @@ export default function RegisterPage() {
 
               <div style={styles.inputGroup}>
                 <label htmlFor="dateOfBirth" style={styles.label}>
-                  Date of Birth
+                  {t('fields.date_of_birth')}
                 </label>
                 <input
                   id="dateOfBirth"
@@ -393,12 +395,12 @@ export default function RegisterPage() {
 
           {/* Professional Information Section */}
           <div style={styles.section}>
-            <h3 style={styles.sectionTitle}>Professional Information</h3>
+            <h3 style={styles.sectionTitle}>{t('sections.professional')}</h3>
 
             <div style={styles.inputRow}>
               <div style={styles.inputGroup}>
                 <label htmlFor="jobTitle" style={styles.label}>
-                  Job Title
+                  {t('fields.job_title')}
                 </label>
                 <input
                   id="jobTitle"
@@ -406,7 +408,7 @@ export default function RegisterPage() {
                   type="text"
                   value={formData.jobTitle}
                   onChange={handleChange}
-                  placeholder="Software Engineer"
+                  placeholder={t('placeholders.job_title')}
                   style={styles.input}
                   disabled={loading}
                 />
@@ -414,7 +416,7 @@ export default function RegisterPage() {
 
               <div style={styles.inputGroup}>
                 <label htmlFor="company" style={styles.label}>
-                  Company
+                  {t('fields.company')}
                 </label>
                 <input
                   id="company"
@@ -422,7 +424,7 @@ export default function RegisterPage() {
                   type="text"
                   value={formData.company}
                   onChange={handleChange}
-                  placeholder="Acme Inc."
+                  placeholder={t('placeholders.company')}
                   style={styles.input}
                   disabled={loading}
                 />
@@ -443,13 +445,13 @@ export default function RegisterPage() {
               required
             />
             <label htmlFor="termsAccepted" style={styles.checkboxLabel}>
-              I agree to the{" "}
-              <a href="/terms" style={styles.link} target="_blank">
-                Terms and Conditions
+              {t('terms_agreement')}{" "}
+              <a href={`/${locale}/terms`} style={styles.link} target="_blank">
+                {t('terms_link')}
               </a>{" "}
-              and{" "}
-              <a href="/privacy" style={styles.link} target="_blank">
-                Privacy Policy
+              {t('terms_and')}{" "}
+              <a href={`/${locale}/privacy`} style={styles.link} target="_blank">
+                {t('privacy_link')}
               </a>
             </label>
           </div>
@@ -463,17 +465,17 @@ export default function RegisterPage() {
             }}
             disabled={loading}
           >
-            {loading ? "Creating Account..." : "Create Account"}
+            {loading ? t('button_loading') : t('button')}
           </button>
 
           <div style={styles.links}>
-            <span style={styles.linkText}>Already have an account?</span>
+            <span style={styles.linkText}>{t('have_account')}</span>
             <button
               type="button"
-              onClick={() => router.push("/login")}
+              onClick={() => router.push(`/${locale}/login`)}
               style={styles.linkButton}
             >
-              Sign In
+              {t('login_link')}
             </button>
           </div>
         </form>

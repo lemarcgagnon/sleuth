@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 
 export default function ResendVerificationPage() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations('auth.resend_verification');
+
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -16,7 +20,7 @@ export default function ResendVerificationPage() {
     setSuccess(false);
 
     if (!email) {
-      setError("Please enter your email address");
+      setError(t('error_email_required'));
       return;
     }
 
@@ -36,11 +40,11 @@ export default function ResendVerificationPage() {
         setSuccess(true);
         setEmail("");
       } else {
-        setError(data.error || "Failed to resend verification email");
+        setError(data.error || t('error_failed'));
       }
     } catch (err) {
       console.error("Resend verification error:", err);
-      setError("Failed to resend verification email. Please try again later.");
+      setError(t('error_try_again'));
     } finally {
       setLoading(false);
     }
@@ -50,28 +54,25 @@ export default function ResendVerificationPage() {
     <div style={styles.container}>
       <div style={styles.card}>
         <div style={styles.header}>
-          <h1 style={styles.title}>Resend Verification Email</h1>
-          <p style={styles.subtitle}>
-            Enter your email address and we'll send you a new verification link.
-          </p>
+          <h1 style={styles.title}>{t('title')}</h1>
+          <p style={styles.subtitle}>{t('subtitle')}</p>
         </div>
 
         {success ? (
           <div style={styles.successBox}>
             <div style={styles.successIcon}>✓</div>
-            <h2 style={styles.successTitle}>Email Sent!</h2>
+            <h2 style={styles.successTitle}>{t('success_title')}</h2>
             <p style={styles.successMessage}>
-              If an account with this email exists and is not verified, a
-              verification email has been sent to your inbox.
+              {t('success_message')}
             </p>
             <p style={styles.successMessage}>
-              Please check your email and click the verification link.
+              {t('success_check')}
             </p>
             <button
-              onClick={() => router.push("/login")}
+              onClick={() => router.push(`/${locale}/login`)}
               style={styles.button}
             >
-              Back to Login
+              {t('back_to_login')}
             </button>
           </div>
         ) : (
@@ -80,14 +81,14 @@ export default function ResendVerificationPage() {
 
             <div style={styles.inputGroup}>
               <label htmlFor="email" style={styles.label}>
-                Email Address
+                {t('email_label')}
               </label>
               <input
                 id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
+                placeholder={t('email_placeholder')}
                 style={styles.input}
                 disabled={loading}
                 autoFocus
@@ -103,16 +104,16 @@ export default function ResendVerificationPage() {
               }}
               disabled={loading}
             >
-              {loading ? "Sending..." : "Resend Verification Email"}
+              {loading ? t('button_loading') : t('button')}
             </button>
 
             <div style={styles.links}>
               <button
                 type="button"
-                onClick={() => router.push("/login")}
+                onClick={() => router.push(`/${locale}/login`)}
                 style={styles.link}
               >
-                Back to Login
+                {t('back_to_login')}
               </button>
             </div>
           </form>

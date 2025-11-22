@@ -2,14 +2,17 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import Loading from "@/components/common/Loading";
 
 import { Suspense } from "react";
 
 function VerifyEmailContent() {
   const router = useRouter();
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  const t = useTranslations('auth.verify_email');
 
   const [status, setStatus] = useState("verifying"); // verifying, success, error
   const [message, setMessage] = useState("");
@@ -18,7 +21,7 @@ function VerifyEmailContent() {
   useEffect(() => {
     if (!token) {
       setStatus("error");
-      setError("Invalid verification link. Token is missing.");
+      setError(t('invalid_token'));
       return;
     }
 
@@ -37,27 +40,26 @@ function VerifyEmailContent() {
       if (response.ok) {
         setStatus("success");
         setMessage(
-          data.message ||
-          "Email verified successfully! Your account is now active."
+          data.message || t('success_message')
         );
 
         // Redirect to login after 3 seconds
         setTimeout(() => {
-          router.push("/login");
+          router.push(`/${locale}/login`);
         }, 3000);
       } else {
         setStatus("error");
-        setError(data.error || "Failed to verify email");
+        setError(data.error || t('failed_message'));
       }
     } catch (err) {
       console.error("Verification error:", err);
       setStatus("error");
-      setError("Failed to verify email. Please try again later.");
+      setError(t('failed_error'));
     }
   };
 
   const handleResendVerification = () => {
-    router.push("/resend-verification");
+    router.push(`/${locale}/resend-verification`);
   };
 
   if (status === "verifying") {
@@ -65,8 +67,8 @@ function VerifyEmailContent() {
       <div style={styles.container}>
         <div style={styles.card}>
           <Loading />
-          <h1 style={styles.title}>Verifying your email...</h1>
-          <p style={styles.subtitle}>Please wait while we verify your email address.</p>
+          <h1 style={styles.title}>{t('verifying_title')}</h1>
+          <p style={styles.subtitle}>{t('verifying_message')}</p>
         </div>
       </div>
     );
@@ -77,11 +79,11 @@ function VerifyEmailContent() {
       <div style={styles.container}>
         <div style={styles.card}>
           <div style={styles.successIcon}>✓</div>
-          <h1 style={styles.title}>Email Verified!</h1>
+          <h1 style={styles.title}>{t('success_title')}</h1>
           <p style={styles.message}>{message}</p>
-          <p style={styles.redirect}>Redirecting to login page...</p>
-          <button onClick={() => router.push("/login")} style={styles.button}>
-            Go to Login
+          <p style={styles.redirect}>{t('redirect_message')}</p>
+          <button onClick={() => router.push(`/${locale}/login`)} style={styles.button}>
+            {t('go_to_login')}
           </button>
         </div>
       </div>
@@ -93,17 +95,17 @@ function VerifyEmailContent() {
       <div style={styles.container}>
         <div style={styles.card}>
           <div style={styles.errorIcon}>✗</div>
-          <h1 style={styles.title}>Verification Failed</h1>
+          <h1 style={styles.title}>{t('failed_title')}</h1>
           <p style={styles.error}>{error}</p>
           <div style={styles.actions}>
             <button onClick={handleResendVerification} style={styles.button}>
-              Resend Verification Email
+              {t('resend_button')}
             </button>
             <button
-              onClick={() => router.push("/login")}
+              onClick={() => router.push(`/${locale}/login`)}
               style={styles.secondaryButton}
             >
-              Back to Login
+              {t('back_to_login')}
             </button>
           </div>
         </div>
