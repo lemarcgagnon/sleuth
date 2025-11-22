@@ -15,9 +15,13 @@
     "email_not_found": "Email non trouvé",
     "invalid_token": "Jeton invalide ou expiré",
     "session_expired": "Votre session a expiré. Veuillez vous reconnecter.",
-    "account_suspended": "Votre compte a été suspendu",
+    "account_suspended": "Le compte est suspendu. Contactez l'administrateur.",
+    "account_deleted": "Compte non trouvé.",
     "email_not_verified": "Veuillez vérifier votre adresse email",
-    "weak_password": "Le mot de passe est trop faible"
+    "weak_password": "Le mot de passe est trop faible",
+    "failed_to_login": "Échec de la connexion",
+    "verification_warning": "Veuillez vérifier votre adresse email. Consultez votre boîte de réception pour le lien de vérification.",
+    "rate_limit": "Trop de tentatives de connexion. Veuillez réessayer dans {seconds} secondes."
   },
   "validation": {
     "required": "Ce champ est requis",
@@ -25,11 +29,25 @@
     "min_length": "Doit contenir au moins {min} caractères",
     "max_length": "Ne doit pas dépasser {max} caractères",
     "passwords_dont_match": "Les mots de passe ne correspondent pas",
-    "invalid_format": "Format invalide"
+    "invalid_format": "Format invalide",
+    "invalid_object_id": "Format d'ID invalide",
+    "message_too_long": "Le message est trop long",
+    "message_required": "Le message ne peut pas être vide"
   },
   "api": {
     "rate_limit": "Trop de requêtes. Veuillez réessayer plus tard.",
+    "rate_limit_with_time": "Trop de messages. Veuillez attendre {seconds} secondes.",
     "insufficient_tokens": "Jetons insuffisants",
     "quota_exceeded": "Quota dépassé"
+  },
+  "chat": {
+    "conversation_not_found": "Conversation non trouvée",
+    "failed_to_process": "Échec du traitement du chat",
+    "no_provider_configured": "Aucun fournisseur LLM configuré. Veuillez configurer un fournisseur dans les paramètres.",
+    "provider_config_error": "Erreur de configuration du fournisseur : {error}",
+    "invalid_response": "Réponse invalide du fournisseur LLM",
+    "company_credits_insufficient": "L'entreprise a des crédits insuffisants",
+    "user_budget_exceeded": "La limite de votre budget a été dépassée",
+    "token_consumption_denied": "Impossible de traiter la demande en raison de ressources insuffisantes"
   }
 }

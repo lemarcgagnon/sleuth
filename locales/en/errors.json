@@ -15,9 +15,13 @@
     "email_not_found": "Email not found",
     "invalid_token": "Invalid or expired token",
     "session_expired": "Your session has expired. Please login again.",
-    "account_suspended": "Your account has been suspended",
+    "account_suspended": "Account is suspended. Contact administrator.",
+    "account_deleted": "Account not found.",
     "email_not_verified": "Please verify your email address",
-    "weak_password": "Password is too weak"
+    "weak_password": "Password is too weak",
+    "failed_to_login": "Failed to login",
+    "verification_warning": "Please verify your email address. Check your inbox for the verification link.",
+    "rate_limit": "Too many login attempts. Please try again in {seconds} seconds."
   },
   "validation": {
     "required": "This field is required",
@@ -25,11 +29,25 @@
     "min_length": "Must be at least {min} characters",
     "max_length": "Must be no more than {max} characters",
     "passwords_dont_match": "Passwords don't match",
-    "invalid_format": "Invalid format"
+    "invalid_format": "Invalid format",
+    "invalid_object_id": "Invalid ID format",
+    "message_too_long": "Message is too long",
+    "message_required": "Message cannot be empty"
   },
   "api": {
     "rate_limit": "Too many requests. Please try again later.",
+    "rate_limit_with_time": "Too many messages. Please wait {seconds} seconds.",
     "insufficient_tokens": "Insufficient tokens",
     "quota_exceeded": "Quota exceeded"
+  },
+  "chat": {
+    "conversation_not_found": "Conversation not found",
+    "failed_to_process": "Failed to process chat",
+    "no_provider_configured": "No LLM provider configured. Please configure a provider in settings.",
+    "provider_config_error": "Provider configuration error: {error}",
+    "invalid_response": "Invalid response from LLM provider",
+    "company_credits_insufficient": "Company has insufficient credits",
+    "user_budget_exceeded": "Your budget limit has been exceeded",
+    "token_consumption_denied": "Unable to process request due to insufficient resources"
   }
 }
