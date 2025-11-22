@@ -179,10 +179,14 @@ const UserSchema = new mongoose.Schema(
     totalConversations: {
       type: Number,
       default: 0,
+      // DEPRECATED: Use appData.chat.totalConversations instead
+      // Kept for backward compatibility during migration
     },
     totalMessages: {
       type: Number,
       default: 0,
+      // DEPRECATED: Use appData.chat.totalMessages instead
+      // Kept for backward compatibility during migration
     },
     totalTokensUsed: {
       type: Number,
@@ -191,6 +195,26 @@ const UserSchema = new mongoose.Schema(
     totalSpent: {
       type: Number,
       default: 0,
+    },
+    // Multi-App Data Storage
+    // Generic storage for app-specific data (chat, teaching, video, etc.)
+    appData: {
+      type: Map,
+      of: mongoose.Schema.Types.Mixed,
+      default: () => new Map(),
+      // Structure:
+      // {
+      //   chat: {
+      //     totalConversations: 50,
+      //     totalMessages: 200,
+      //     preferences: { defaultLLMProvider: 'grok' }
+      //   },
+      //   teaching: {
+      //     totalLessons: 10,
+      //     totalStudents: 5,
+      //     preferences: { ... }
+      //   }
+      // }
     },
     // Billing information
     billing: {
