@@ -2,9 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import ConversationSidebar from "@/components/chat/ConversationSidebar";
-import ChatMessage from "@/components/chat/ChatMessage";
-import MessageInput from "@/components/chat/MessageInput";
+import { ConversationSidebar, ChatMessage, MessageInput } from "@/apps/chat/components";
 import Loading from "@/components/common/Loading";
 import ErrorBox from "@/components/common/ErrorBox";
 

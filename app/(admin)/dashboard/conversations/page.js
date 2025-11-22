@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Loading from "@/components/common/Loading";
 import ErrorBox from "@/components/common/ErrorBox";
 import Modal from "@/components/common/Modal";
-import ChatMessage from "@/components/chat/ChatMessage";
+import { ChatMessage } from "@/apps/chat/components";
 import { authFetch, isAuthenticated, isManager } from "@/lib/client/auth";
 
 export default function ConversationsPage() {
