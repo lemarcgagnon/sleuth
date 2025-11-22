@@ -1,0 +1,61 @@
+{
+  "nav": {
+    "logo": "ChatPlatform",
+    "chat": "Chat",
+    "account": "Account",
+    "dashboard": "Dashboard",
+    "login": "Login",
+    "get_started": "Get Started"
+  },
+  "hero": {
+    "title_1": "Next-Generation AI",
+    "title_2": "Chat Platform",
+    "subtitle": "Powerful AI conversations with enterprise-grade security and analytics. Connect with multiple LLM providers, manage teams, and scale with confidence.",
+    "cta_chat": "Start Chatting",
+    "cta_dashboard": "View Dashboard",
+    "cta_register": "Get Started Free",
+    "cta_login": "Sign In"
+  },
+  "stats": {
+    "uptime": "Uptime",
+    "response_time": "Response Time",
+    "security": "Security",
+    "support": "Support"
+  },
+  "features": {
+    "section_title": "Everything You Need",
+    "section_subtitle": "Powerful features designed for modern teams and businesses",
+    "ai_conversations_title": "AI-Powered Conversations",
+    "ai_conversations_desc": "Engage with advanced AI models including Grok, OpenAI, and more. Get intelligent responses tailored to your needs.",
+    "token_management_title": "Token Management",
+    "token_management_desc": "Monitor your usage in real-time. Purchase tokens as needed and track spending with detailed analytics.",
+    "analytics_title": "Advanced Analytics",
+    "analytics_desc": "Gain insights into your conversations, token usage, and costs. Make data-driven decisions.",
+    "security_title": "Enterprise Security",
+    "security_desc": "JWT authentication, role-based access control, and comprehensive security measures protect your data.",
+    "multi_user_title": "Multi-User Support",
+    "multi_user_desc": "Manage teams with department structures, user budgets, and granular access controls.",
+    "pricing_title": "Flexible Pricing",
+    "pricing_desc": "Pay as you go with token-based pricing. No subscriptions, no commitments. Scale as you grow."
+  },
+  "cta_section": {
+    "title": "Ready to Get Started?",
+    "subtitle": "Join thousands of users already using our platform to power their AI conversations",
+    "button_chat": "Start Chatting Now",
+    "button_register": "Create Your Account"
+  },
+  "footer": {
+    "description": "Enterprise-grade AI chat platform with advanced security and analytics",
+    "product": "Product",
+    "company": "Company",
+    "support": "Support",
+    "about": "About",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "documentation": "Documentation",
+    "help_center": "Help Center",
+    "contact": "Contact",
+    "copyright": "© 2025 AI ChatPlatform. Built with Next.js, MongoDB, and Claude Code."
+  },
+  "back_to_home": "Back to Home"
+}

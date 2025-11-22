@@ -2,10 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import { isAuthenticated } from "@/lib/client/auth";
 
 export default function HomePage() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations('home');
   const [isAuth, setIsAuth] = useState(false);
 
   useEffect(() => {
@@ -14,42 +17,42 @@ export default function HomePage() {
 
   const features = [
     {
-      title: "AI-Powered Conversations",
-      description: "Engage with advanced AI models including Grok, OpenAI, and more. Get intelligent responses tailored to your needs.",
+      title: t('features.ai_conversations_title'),
+      description: t('features.ai_conversations_desc'),
       icon: "chat",
     },
     {
-      title: "Token Management",
-      description: "Monitor your usage in real-time. Purchase tokens as needed and track spending with detailed analytics.",
+      title: t('features.token_management_title'),
+      description: t('features.token_management_desc'),
       icon: "tokens",
     },
     {
-      title: "Advanced Analytics",
-      description: "Gain insights into your conversations, token usage, and costs. Make data-driven decisions.",
+      title: t('features.analytics_title'),
+      description: t('features.analytics_desc'),
       icon: "analytics",
     },
     {
-      title: "Enterprise Security",
-      description: "JWT authentication, role-based access control, and comprehensive security measures protect your data.",
+      title: t('features.security_title'),
+      description: t('features.security_desc'),
       icon: "security",
     },
     {
-      title: "Multi-User Support",
-      description: "Manage teams with department structures, user budgets, and granular access controls.",
+      title: t('features.multi_user_title'),
+      description: t('features.multi_user_desc'),
       icon: "users",
     },
     {
-      title: "Flexible Pricing",
-      description: "Pay as you go with token-based pricing. No subscriptions, no commitments. Scale as you grow.",
+      title: t('features.pricing_title'),
+      description: t('features.pricing_desc'),
       icon: "pricing",
     },
   ];
 
   const stats = [
-    { value: "99.9%", label: "Uptime" },
-    { value: "< 200ms", label: "Response Time" },
-    { value: "Enterprise", label: "Security" },
-    { value: "24/7", label: "Support" },
+    { value: "99.9%", label: t('stats.uptime') },
+    { value: "< 200ms", label: t('stats.response_time') },
+    { value: "Enterprise", label: t('stats.security') },
+    { value: "24/7", label: t('stats.support') },
   ];
 
   const FeatureIcon = ({ type }) => {
@@ -102,43 +105,43 @@ export default function HomePage() {
         <div style={styles.navContent}>
           <div style={styles.logo}>
             <div style={styles.logoIcon}>AI</div>
-            <span style={styles.logoText}>ChatPlatform</span>
+            <span style={styles.logoText}>{t('nav.logo')}</span>
           </div>
           <div style={styles.navLinks}>
             {isAuth ? (
               <>
                 <button
-                  onClick={() => router.push("/chat")}
+                  onClick={() => router.push(`/${locale}/chat`)}
                   style={styles.navLink}
                 >
-                  Chat
+                  {t('nav.chat')}
                 </button>
                 <button
-                  onClick={() => router.push("/account")}
+                  onClick={() => router.push(`/${locale}/account`)}
                   style={styles.navLink}
                 >
-                  Account
+                  {t('nav.account')}
                 </button>
                 <button
-                  onClick={() => router.push("/dashboard")}
+                  onClick={() => router.push(`/${locale}/dashboard`)}
                   style={styles.navLinkPrimary}
                 >
-                  Dashboard
+                  {t('nav.dashboard')}
                 </button>
               </>
             ) : (
               <>
                 <button
-                  onClick={() => router.push("/login")}
+                  onClick={() => router.push(`/${locale}/login`)}
                   style={styles.navLink}
                 >
-                  Login
+                  {t('nav.login')}
                 </button>
                 <button
-                  onClick={() => router.push("/register")}
+                  onClick={() => router.push(`/${locale}/register`)}
                   style={styles.navLinkPrimary}
                 >
-                  Get Started
+                  {t('nav.get_started')}
                 </button>
               </>
             )}
@@ -150,43 +153,42 @@ export default function HomePage() {
       <section style={styles.hero}>
         <div style={styles.heroContent}>
           <h1 style={styles.heroTitle}>
-            Next-Generation AI
+            {t('hero.title_1')}
             <br />
-            <span style={styles.heroTitleAccent}>Chat Platform</span>
+            <span style={styles.heroTitleAccent}>{t('hero.title_2')}</span>
           </h1>
           <p style={styles.heroSubtitle}>
-            Powerful AI conversations with enterprise-grade security and analytics.
-            Connect with multiple LLM providers, manage teams, and scale with confidence.
+            {t('hero.subtitle')}
           </p>
           <div style={styles.heroCTA}>
             {isAuth ? (
               <>
                 <button
-                  onClick={() => router.push("/chat")}
+                  onClick={() => router.push(`/${locale}/chat`)}
                   style={styles.ctaButton}
                 >
-                  Start Chatting
+                  {t('hero.cta_chat')}
                 </button>
                 <button
-                  onClick={() => router.push("/account")}
+                  onClick={() => router.push(`/${locale}/account`)}
                   style={styles.ctaButtonSecondary}
                 >
-                  View Dashboard
+                  {t('hero.cta_dashboard')}
                 </button>
               </>
             ) : (
               <>
                 <button
-                  onClick={() => router.push("/register")}
+                  onClick={() => router.push(`/${locale}/register`)}
                   style={styles.ctaButton}
                 >
-                  Get Started Free
+                  {t('hero.cta_register')}
                 </button>
                 <button
-                  onClick={() => router.push("/login")}
+                  onClick={() => router.push(`/${locale}/login`)}
                   style={styles.ctaButtonSecondary}
                 >
-                  Sign In
+                  {t('hero.cta_login')}
                 </button>
               </>
             )}
@@ -207,9 +209,9 @@ export default function HomePage() {
       {/* Features Section */}
       <section style={styles.features}>
         <div style={styles.sectionHeader}>
-          <h2 style={styles.sectionTitle}>Everything You Need</h2>
+          <h2 style={styles.sectionTitle}>{t('features.section_title')}</h2>
           <p style={styles.sectionSubtitle}>
-            Powerful features designed for modern teams and businesses
+            {t('features.section_subtitle')}
           </p>
         </div>
         <div style={styles.featuresGrid}>
@@ -226,15 +228,15 @@ export default function HomePage() {
       {/* CTA Section */}
       <section style={styles.ctaSection}>
         <div style={styles.ctaContent}>
-          <h2 style={styles.ctaTitle}>Ready to Get Started?</h2>
+          <h2 style={styles.ctaTitle}>{t('cta_section.title')}</h2>
           <p style={styles.ctaSubtitle}>
-            Join thousands of users already using our platform to power their AI conversations
+            {t('cta_section.subtitle')}
           </p>
           <button
-            onClick={() => router.push(isAuth ? "/chat" : "/register")}
+            onClick={() => router.push(isAuth ? `/${locale}/chat` : `/${locale}/register`)}
             style={styles.ctaButtonLarge}
           >
-            {isAuth ? "Start Chatting Now" : "Create Your Account"}
+            {isAuth ? t('cta_section.button_chat') : t('cta_section.button_register')}
           </button>
         </div>
       </section>
@@ -245,42 +247,42 @@ export default function HomePage() {
           <div style={styles.footerBrand}>
             <div style={styles.footerLogo}>
               <div style={styles.logoIcon}>AI</div>
-              <span style={styles.logoText}>ChatPlatform</span>
+              <span style={styles.logoText}>{t('nav.logo')}</span>
             </div>
             <p style={styles.footerDescription}>
-              Enterprise-grade AI chat platform with advanced security and analytics
+              {t('footer.description')}
             </p>
           </div>
           <div style={styles.footerLinks}>
             <div style={styles.footerColumn}>
-              <h4 style={styles.footerColumnTitle}>Product</h4>
-              <button onClick={() => router.push("/chat")} style={styles.footerLink}>
-                Chat
+              <h4 style={styles.footerColumnTitle}>{t('footer.product')}</h4>
+              <button onClick={() => router.push(`/${locale}/chat`)} style={styles.footerLink}>
+                {t('nav.chat')}
               </button>
-              <button onClick={() => router.push("/account")} style={styles.footerLink}>
-                Account
+              <button onClick={() => router.push(`/${locale}/account`)} style={styles.footerLink}>
+                {t('nav.account')}
               </button>
-              <button onClick={() => router.push("/dashboard")} style={styles.footerLink}>
-                Dashboard
+              <button onClick={() => router.push(`/${locale}/dashboard`)} style={styles.footerLink}>
+                {t('nav.dashboard')}
               </button>
             </div>
             <div style={styles.footerColumn}>
-              <h4 style={styles.footerColumnTitle}>Company</h4>
-              <button style={styles.footerLink}>About</button>
-              <button onClick={() => router.push("/privacy")} style={styles.footerLink}>Privacy</button>
-              <button onClick={() => router.push("/terms")} style={styles.footerLink}>Terms</button>
+              <h4 style={styles.footerColumnTitle}>{t('footer.company')}</h4>
+              <button style={styles.footerLink}>{t('footer.about')}</button>
+              <button onClick={() => router.push(`/${locale}/privacy`)} style={styles.footerLink}>{t('footer.privacy')}</button>
+              <button onClick={() => router.push(`/${locale}/terms`)} style={styles.footerLink}>{t('footer.terms')}</button>
             </div>
             <div style={styles.footerColumn}>
-              <h4 style={styles.footerColumnTitle}>Support</h4>
-              <button style={styles.footerLink}>Documentation</button>
-              <button style={styles.footerLink}>Help Center</button>
-              <button style={styles.footerLink}>Contact</button>
+              <h4 style={styles.footerColumnTitle}>{t('footer.support')}</h4>
+              <button style={styles.footerLink}>{t('footer.documentation')}</button>
+              <button style={styles.footerLink}>{t('footer.help_center')}</button>
+              <button style={styles.footerLink}>{t('footer.contact')}</button>
             </div>
           </div>
         </div>
         <div style={styles.footerBottom}>
           <p style={styles.footerCopyright}>
-            © 2025 AI ChatPlatform. Built with Next.js, MongoDB, and Claude Code.
+            {t('footer.copyright')}
           </p>
         </div>
       </footer>

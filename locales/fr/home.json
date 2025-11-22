@@ -1,0 +1,61 @@
+{
+  "nav": {
+    "logo": "ChatPlatform",
+    "chat": "Chat",
+    "account": "Compte",
+    "dashboard": "Tableau de Bord",
+    "login": "Connexion",
+    "get_started": "Commencer"
+  },
+  "hero": {
+    "title_1": "IA de Nouvelle Génération",
+    "title_2": "Plateforme de Chat",
+    "subtitle": "Conversations puissantes avec l'IA avec sécurité et analyses de niveau entreprise. Connectez-vous avec plusieurs fournisseurs de LLM, gérez des équipes et évoluez en toute confiance.",
+    "cta_chat": "Commencer à Chatter",
+    "cta_dashboard": "Voir le Tableau de Bord",
+    "cta_register": "Commencer Gratuitement",
+    "cta_login": "Se Connecter"
+  },
+  "stats": {
+    "uptime": "Disponibilité",
+    "response_time": "Temps de Réponse",
+    "security": "Sécurité",
+    "support": "Support"
+  },
+  "features": {
+    "section_title": "Tout ce dont Vous Avez Besoin",
+    "section_subtitle": "Fonctionnalités puissantes conçues pour les équipes et les entreprises modernes",
+    "ai_conversations_title": "Conversations avec l'IA",
+    "ai_conversations_desc": "Engagez-vous avec des modèles d'IA avancés incluant Grok, OpenAI et plus encore. Obtenez des réponses intelligentes adaptées à vos besoins.",
+    "token_management_title": "Gestion des Tokens",
+    "token_management_desc": "Surveillez votre utilisation en temps réel. Achetez des tokens au besoin et suivez les dépenses avec des analyses détaillées.",
+    "analytics_title": "Analyses Avancées",
+    "analytics_desc": "Obtenez des informations sur vos conversations, l'utilisation des tokens et les coûts. Prenez des décisions basées sur les données.",
+    "security_title": "Sécurité d'Entreprise",
+    "security_desc": "Authentification JWT, contrôle d'accès basé sur les rôles et mesures de sécurité complètes protègent vos données.",
+    "multi_user_title": "Support Multi-Utilisateur",
+    "multi_user_desc": "Gérez des équipes avec des structures de départements, des budgets utilisateurs et des contrôles d'accès granulaires.",
+    "pricing_title": "Tarifs Flexibles",
+    "pricing_desc": "Payez à l'utilisation avec une tarification basée sur les tokens. Pas d'abonnements, pas d'engagements. Évoluez au fur et à mesure de votre croissance."
+  },
+  "cta_section": {
+    "title": "Prêt à Commencer?",
+    "subtitle": "Rejoignez des milliers d'utilisateurs qui utilisent déjà notre plateforme pour alimenter leurs conversations avec l'IA",
+    "button_chat": "Commencer à Chatter Maintenant",
+    "button_register": "Créer Votre Compte"
+  },
+  "footer": {
+    "description": "Plateforme de chat IA de niveau entreprise avec sécurité et analyses avancées",
+    "product": "Produit",
+    "company": "Entreprise",
+    "support": "Support",
+    "about": "À Propos",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "documentation": "Documentation",
+    "help_center": "Centre d'Aide",
+    "contact": "Contact",
+    "copyright": "© 2025 AI ChatPlatform. Construit avec Next.js, MongoDB et Claude Code."
+  },
+  "back_to_home": "Retour à l'Accueil"
+}

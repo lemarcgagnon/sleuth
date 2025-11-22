@@ -1,14 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
 
 export default function TermsPage() {
   const router = useRouter();
+  const locale = useLocale();
 
   return (
     <div style={styles.container}>
       <div style={styles.header}>
-        <button onClick={() => router.push("/")} style={styles.backButton}>
+        <button onClick={() => router.push(`/${locale}/`)} style={styles.backButton}>
           ← Back to Home
         </button>
       </div>
@@ -216,11 +218,11 @@ export default function TermsPage() {
       </div>
 
       <div style={styles.footer}>
-        <button onClick={() => router.push("/privacy")} style={styles.linkButton}>
+        <button onClick={() => router.push(`/${locale}/privacy`)} style={styles.linkButton}>
           Privacy Policy
         </button>
         <span style={styles.separator}>|</span>
-        <button onClick={() => router.push("/")} style={styles.linkButton}>
+        <button onClick={() => router.push(`/${locale}/`)} style={styles.linkButton}>
           Home
         </button>
       </div>

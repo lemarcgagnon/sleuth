@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
 import { authFetch, isAuthenticated } from "@/lib/client/auth";
 import Loading from "@/components/common/Loading";
 import ErrorBox from "@/components/common/ErrorBox";
@@ -11,6 +12,7 @@ import BillingTab from "@/components/account/BillingTab";
 
 export default function AccountPage() {
   const router = useRouter();
+  const locale = useLocale();
   const [activeTab, setActiveTab] = useState("profile");
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -18,12 +20,12 @@ export default function AccountPage() {
 
   useEffect(() => {
     if (!isAuthenticated()) {
-      router.push("/login");
+      router.push(`/${locale}/login`);
       return;
     }
 
     fetchProfile();
-  }, [router]);
+  }, [router, locale]);
 
   const fetchProfile = async () => {
     try {
