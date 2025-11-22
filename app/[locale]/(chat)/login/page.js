@@ -2,9 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 
 export default function LoginPage() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations('auth.login');
+  const tCommon = useTranslations();
+  const tErrors = useTranslations('errors');
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -34,7 +40,7 @@ export default function LoginPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Login failed");
+        throw new Error(data.error || tErrors('auth.invalid_credentials'));
       }
 
       // Store token
@@ -44,17 +50,16 @@ export default function LoginPage() {
       // Check if email verification is required
       if (data.requiresVerification) {
         setWarning(
-          data.message ||
-            "Please verify your email. Check your inbox for the verification link."
+          data.message || tErrors('auth.email_not_verified')
         );
         // Still redirect, but show warning
       }
 
       // Redirect based on role
       if (data.user.role === "admin" || data.user.role === "manager") {
-        router.push("/dashboard");
+        router.push(`/${locale}/dashboard`);
       } else {
-        router.push("/chat");
+        router.push(`/${locale}/chat`);
       }
     } catch (err) {
       setError(err.message);
@@ -86,7 +91,7 @@ export default function LoginPage() {
     localStorage.setItem("user", JSON.stringify(devUser));
 
     // Redirect to dashboard
-    router.push("/dashboard");
+    router.push(`/${locale}/dashboard`);
   };
 
   const handleManagerBypass = () => {
@@ -105,7 +110,7 @@ export default function LoginPage() {
     localStorage.setItem("user", JSON.stringify(devUser));
 
     // Redirect to dashboard
-    router.push("/dashboard");
+    router.push(`/${locale}/dashboard`);
   };
 
   const handleManager1Bypass = () => {
@@ -124,7 +129,7 @@ export default function LoginPage() {
     localStorage.setItem("user", JSON.stringify(devUser));
 
     // Redirect to dashboard
-    router.push("/dashboard");
+    router.push(`/${locale}/dashboard`);
   };
 
   const handleManager2Bypass = () => {
@@ -143,7 +148,7 @@ export default function LoginPage() {
     localStorage.setItem("user", JSON.stringify(devUser));
 
     // Redirect to dashboard
-    router.push("/dashboard");
+    router.push(`/${locale}/dashboard`);
   };
 
   const handleUserBypass = () => {
@@ -162,15 +167,15 @@ export default function LoginPage() {
     localStorage.setItem("user", JSON.stringify(devUser));
 
     // Redirect to chat
-    router.push("/chat");
+    router.push(`/${locale}/chat`);
   };
 
   return (
     <div style={styles.container}>
       <div style={styles.card}>
         <div style={styles.header}>
-          <h1 style={styles.title}>Welcome Back</h1>
-          <p style={styles.subtitle}>Sign in to access your account</p>
+          <h1 style={styles.title}>{t('title')}</h1>
+          <p style={styles.subtitle}>{t('subtitle')}</p>
         </div>
 
         {error && <div style={styles.error}>{error}</div>}
@@ -178,7 +183,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} style={styles.form}>
           <div style={styles.formGroup}>
-            <label style={styles.label}>Email</label>
+            <label style={styles.label}>{tCommon('forms.email')}</label>
             <input
               type="email"
               name="email"
@@ -186,13 +191,13 @@ export default function LoginPage() {
               onChange={handleChange}
               required
               style={styles.input}
-              placeholder="your@email.com"
+              placeholder={t('email_placeholder')}
               autoFocus
             />
           </div>
 
           <div style={styles.formGroup}>
-            <label style={styles.label}>Password</label>
+            <label style={styles.label}>{tCommon('forms.password')}</label>
             <input
               type="password"
               name="password"
@@ -200,30 +205,30 @@ export default function LoginPage() {
               onChange={handleChange}
               required
               style={styles.input}
-              placeholder="Enter your password"
+              placeholder={t('password_placeholder')}
             />
           </div>
 
           <button type="submit" style={styles.button} disabled={loading}>
-            {loading ? "Signing In..." : "Sign In"}
+            {loading ? tCommon('actions.loading') : t('button')}
           </button>
         </form>
 
         <div style={styles.footer}>
           <div style={styles.links}>
-            <span style={styles.linkText}>Don't have an account?</span>
+            <span style={styles.linkText}>{t('no_account')}</span>
             <button
-              onClick={() => router.push("/register")}
+              onClick={() => router.push(`/${locale}/register`)}
               style={styles.linkButton}
             >
-              Sign Up
+              {t('register_link')}
             </button>
           </div>
           <button
-            onClick={() => router.push("/resend-verification")}
+            onClick={() => router.push(`/${locale}/resend-verification`)}
             style={styles.linkButton}
           >
-            Resend Verification Email
+            {tCommon('auth.verify_email.resend')}
           </button>
         </div>
 
@@ -249,8 +254,8 @@ export default function LoginPage() {
           ⚡ Dev Bypass (User)
         </button>
 
-        <button onClick={() => router.push("/")} style={styles.homeButton}>
-          🏠 Back to Home
+        <button onClick={() => router.push(`/${locale}/`)} style={styles.homeButton}>
+          🏠 {tCommon('navigation.home')}
         </button>
       </div>
     </div>
