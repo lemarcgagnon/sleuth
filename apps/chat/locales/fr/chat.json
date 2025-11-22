@@ -1,12 +1,14 @@
 {
   "title": "Chat IA",
+  "subtitle": "Application de Chat Multi-LLM",
   "conversation": {
     "new": "Nouvelle Conversation",
     "title": "Titre de Conversation",
     "name_placeholder": "Entrez le nom de la conversation",
     "select": "Sélectionner une conversation",
     "delete": "Supprimer la Conversation",
-    "delete_confirm": "Êtes-vous sûr de vouloir supprimer cette conversation? Tous les messages seront perdus.",
+    "delete_confirm": "Supprimer cette conversation?",
+    "delete_confirm_full": "Êtes-vous sûr de vouloir supprimer cette conversation? Tous les messages seront perdus.",
     "rename": "Renommer la Conversation",
     "empty": "Aucune conversation pour le moment",
     "create_first": "Créez votre première conversation pour commencer"
@@ -50,5 +52,36 @@
     "total_messages": "Total des Messages",
     "avg_messages": "Moyenne Messages/Conv",
     "with_users": "Avec Utilisateurs"
+  },
+  "error": {
+    "fetch_conversations": "Échec de la récupération des conversations",
+    "loading_conversations": "Erreur de chargement des conversations",
+    "fetch_messages": "Échec de la récupération des messages",
+    "loading_messages": "Erreur de chargement des messages",
+    "create_conversation": "Échec de la création de la conversation",
+    "creating_conversation": "Erreur de création de la conversation",
+    "delete_conversation": "Échec de la suppression de la conversation",
+    "deleting_conversation": "Erreur de suppression de la conversation",
+    "rename_conversation": "Échec du renommage de la conversation",
+    "renaming_conversation": "Erreur de renommage de la conversation",
+    "send_message": "Échec de l'envoi du message",
+    "sending_message": "Erreur d'envoi du message"
+  },
+  "loading": {
+    "messages": "Chargement des messages...",
+    "conversations": "Chargement des conversations...",
+    "sending": "Envoi en cours..."
+  },
+  "empty": {
+    "no_messages": "Aucun message pour le moment. Commencez une conversation!",
+    "no_conversations": "Aucune conversation pour le moment. Créez une nouvelle conversation pour commencer."
+  },
+  "buttons": {
+    "settings": "Paramètres",
+    "new_conversation": "Nouvelle Conversation",
+    "send": "Envoyer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "rename": "Renommer"
   }
 }

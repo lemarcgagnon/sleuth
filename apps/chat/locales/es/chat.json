@@ -1,12 +1,14 @@
 {
   "title": "Chat IA",
+  "subtitle": "Aplicación de Chat Multi-LLM",
   "conversation": {
     "new": "Nueva Conversación",
     "title": "Título de Conversación",
     "name_placeholder": "Ingrese el nombre de la conversación",
     "select": "Seleccione una conversación",
     "delete": "Eliminar Conversación",
-    "delete_confirm": "¿Está seguro de que desea eliminar esta conversación? Todos los mensajes se perderán.",
+    "delete_confirm": "¿Eliminar esta conversación?",
+    "delete_confirm_full": "¿Está seguro de que desea eliminar esta conversación? Todos los mensajes se perderán.",
     "rename": "Renombrar Conversación",
     "empty": "Aún no hay conversaciones",
     "create_first": "Cree su primera conversación para comenzar"
@@ -50,5 +52,36 @@
     "total_messages": "Total de Mensajes",
     "avg_messages": "Promedio de Mensajes/Conv",
     "with_users": "Con Usuarios"
+  },
+  "error": {
+    "fetch_conversations": "Error al obtener las conversaciones",
+    "loading_conversations": "Error al cargar las conversaciones",
+    "fetch_messages": "Error al obtener los mensajes",
+    "loading_messages": "Error al cargar los mensajes",
+    "create_conversation": "Error al crear la conversación",
+    "creating_conversation": "Error al crear la conversación",
+    "delete_conversation": "Error al eliminar la conversación",
+    "deleting_conversation": "Error al eliminar la conversación",
+    "rename_conversation": "Error al renombrar la conversación",
+    "renaming_conversation": "Error al renombrar la conversación",
+    "send_message": "Error al enviar el mensaje",
+    "sending_message": "Error al enviar el mensaje"
+  },
+  "loading": {
+    "messages": "Cargando mensajes...",
+    "conversations": "Cargando conversaciones...",
+    "sending": "Enviando..."
+  },
+  "empty": {
+    "no_messages": "Aún no hay mensajes. ¡Comience una conversación!",
+    "no_conversations": "Aún no hay conversaciones. Cree una nueva conversación para comenzar."
+  },
+  "buttons": {
+    "settings": "Configuración",
+    "new_conversation": "Nueva Conversación",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "rename": "Renombrar"
   }
 }

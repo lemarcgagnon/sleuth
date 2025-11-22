@@ -2,12 +2,16 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import { ConversationSidebar, ChatMessage, MessageInput } from "@/apps/chat/components";
 import Loading from "@/components/common/Loading";
 import ErrorBox from "@/components/common/ErrorBox";
 
 export default function ChatPage() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations('chat');
+
   const [conversations, setConversations] = useState([]);
   const [currentConversationId, setCurrentConversationId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -30,7 +34,7 @@ export default function ChatPage() {
     try {
       setIsLoadingConversations(true);
       const res = await fetch("/api/conversations");
-      if (!res.ok) throw new Error("Failed to fetch conversations");
+      if (!res.ok) throw new Error(t('error.fetch_conversations'));
       const data = await res.json();
       setConversations(data);
 
@@ -42,7 +46,7 @@ export default function ChatPage() {
       }
     } catch (err) {
       console.error(err);
-      setError(err.message || "Error loading conversations");
+      setError(err.message || t('error.loading_conversations'));
     } finally {
       setIsLoadingConversations(false);
     }
@@ -57,12 +61,12 @@ export default function ChatPage() {
       const res = await fetch(
         `/api/messages?conversationId=${currentConversationId}`
       );
-      if (!res.ok) throw new Error("Failed to fetch messages");
+      if (!res.ok) throw new Error(t('error.fetch_messages'));
       const data = await res.json();
       setMessages(data);
     } catch (err) {
       console.error(err);
-      setError(err.message || "Error loading messages");
+      setError(err.message || t('error.loading_messages'));
     } finally {
       setIsLoadingMessages(false);
     }
@@ -84,10 +88,10 @@ export default function ChatPage() {
       const res = await fetch("/api/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: "New Conversation" }),
+        body: JSON.stringify({ name: t('conversation.new') }),
       });
 
-      if (!res.ok) throw new Error("Failed to create conversation");
+      if (!res.ok) throw new Error(t('error.create_conversation'));
 
       const newConv = await res.json();
       setConversations((prev) => [newConv, ...prev]);
@@ -95,13 +99,13 @@ export default function ChatPage() {
       setMessages([]);
     } catch (err) {
       console.error(err);
-      setError(err.message || "Error creating conversation");
+      setError(err.message || t('error.creating_conversation'));
     }
   }
 
   async function deleteConversation(id, e) {
     e?.stopPropagation();
-    if (!confirm("Delete this conversation?")) return;
+    if (!confirm(t('conversation.delete_confirm'))) return;
 
     try {
       setError("");
@@ -109,7 +113,7 @@ export default function ChatPage() {
         method: "DELETE",
       });
 
-      if (!res.ok) throw new Error("Failed to delete conversation");
+      if (!res.ok) throw new Error(t('error.delete_conversation'));
 
       setConversations((prev) => prev.filter((c) => c._id !== id));
       if (currentConversationId === id) {
@@ -124,7 +128,7 @@ export default function ChatPage() {
       }
     } catch (err) {
       console.error(err);
-      setError(err.message || "Error deleting conversation");
+      setError(err.message || t('error.deleting_conversation'));
     }
   }
 
@@ -137,7 +141,7 @@ export default function ChatPage() {
         body: JSON.stringify({ name: newName }),
       });
 
-      if (!res.ok) throw new Error("Failed to rename conversation");
+      if (!res.ok) throw new Error(t('error.rename_conversation'));
 
       const updated = await res.json();
       setConversations((prev) =>
@@ -145,7 +149,7 @@ export default function ChatPage() {
       );
     } catch (err) {
       console.error(err);
-      setError(err.message || "Error renaming conversation");
+      setError(err.message || t('error.renaming_conversation'));
     }
   }
 
@@ -169,7 +173,7 @@ export default function ChatPage() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Failed to send message");
+        throw new Error(data.error || t('error.send_message'));
       }
 
       const data = await res.json();
@@ -179,7 +183,7 @@ export default function ChatPage() {
       fetchConversations();
     } catch (err) {
       console.error(err);
-      setError(err.message || "Error sending message");
+      setError(err.message || t('error.sending_message'));
       setInput(userInput);
     } finally {
       setLoading(false);
@@ -209,27 +213,27 @@ export default function ChatPage() {
           <div style={styles.header}>
             <div>
               <h1 style={styles.title}>
-                {currentConversation?.name || "AI Chat"}
+                {currentConversation?.name || t('title')}
               </h1>
-              <p style={styles.subtitle}>Multi-LLM Chat Application</p>
+              <p style={styles.subtitle}>{t('subtitle')}</p>
             </div>
             <button
-              onClick={() => router.push("/settings")}
+              onClick={() => router.push(`/${locale}/settings`)}
               style={styles.settingsButton}
-              title="Settings"
+              title={t('buttons.settings')}
             >
-              ⚙️ Settings
+              ⚙️ {t('buttons.settings')}
             </button>
           </div>
 
           <div style={styles.messagesContainer}>
             {isLoadingMessages ? (
-              <Loading text="Loading messages..." />
+              <Loading text={t('loading.messages')} />
             ) : messages.length === 0 ? (
               <div style={styles.emptyState}>
                 <span style={styles.emptyIcon}>💬</span>
                 <p style={styles.emptyText}>
-                  No messages yet. Start a conversation!
+                  {t('empty.no_messages')}
                 </p>
               </div>
             ) : (
