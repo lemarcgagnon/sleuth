@@ -33,13 +33,13 @@
 ---
 
 ## Phase 3: Extract API ✅
-- [ ] Copy `/api/conversations` to `apps/chat/api/`
-- [ ] Copy `/api/messages` to `apps/chat/api/`
-- [ ] Copy `/api/chat` to `apps/chat/api/`
-- [ ] Update imports in copied APIs
-- [ ] Create proxy routes in original locations
-- [ ] Test all API endpoints with curl
-- [ ] **Time: 3 hours**
+- [x] Copy `/api/conversations` to `apps/chat/api/` ✅
+- [x] Copy `/api/messages` to `apps/chat/api/` ✅
+- [x] Copy `/api/chat` to `apps/chat/api/` ✅
+- [x] Update imports in copied APIs ✅
+- [x] Create proxy routes in original locations ✅
+- [x] Test all API endpoints with curl ✅
+- [x] **Time: 3 hours** ✅ COMPLETE
 
 ---
 
@@ -100,7 +100,7 @@ Ask yourself:
 | 0 | ✅ | 2025-11-21 20:30 | 2025-11-21 20:45 | Git, backup, baseline done |
 | 1 | ✅ | 2025-11-21 23:30 | 2025-11-21 23:35 | App structure & registry created |
 | 2 | ✅ | 2025-11-21 23:40 | 2025-11-21 23:42 | Models copied & tested |
-| 3 | ⬜ | | | Next: Extract API routes |
+| 3 | ✅ | 2025-11-22 00:15 | 2025-11-22 00:21 | API routes extracted & tested |
 | 4 | ⬜ | | | |
 | 5 | ⬜ | | | |
 | 6 | ⬜ | | | |
@@ -131,5 +131,5 @@ Time spent:
 
 ---
 
-**Current Phase: Phase 3 - Extract API Routes**
-**Next Step: Copy API routes to apps/chat/api/ and create proxies**
+**Current Phase: Phase 4 - Extract Components**
+**Next Step: Copy chat components to apps/chat/components/**
