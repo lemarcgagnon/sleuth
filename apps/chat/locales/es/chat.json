@@ -1,0 +1,54 @@
+{
+  "title": "Chat IA",
+  "conversation": {
+    "new": "Nueva Conversación",
+    "title": "Título de Conversación",
+    "name_placeholder": "Ingrese el nombre de la conversación",
+    "select": "Seleccione una conversación",
+    "delete": "Eliminar Conversación",
+    "delete_confirm": "¿Está seguro de que desea eliminar esta conversación? Todos los mensajes se perderán.",
+    "rename": "Renombrar Conversación",
+    "empty": "Aún no hay conversaciones",
+    "create_first": "Cree su primera conversación para comenzar"
+  },
+  "message": {
+    "input_placeholder": "Escriba su mensaje aquí...",
+    "send": "Enviar",
+    "sending": "Enviando...",
+    "empty": "Aún no hay mensajes",
+    "start_chat": "Comience a chatear para ver mensajes aquí",
+    "copy": "Copiar mensaje",
+    "copied": "Mensaje copiado",
+    "regenerate": "Regenerar respuesta",
+    "stop": "Detener generación"
+  },
+  "model": {
+    "select": "Seleccionar Modelo",
+    "grok-beta": "Grok Beta",
+    "grok-2-latest": "Grok 2 Último",
+    "grok-2-1212": "Grok 2 (12 Dic)"
+  },
+  "settings": {
+    "title": "Configuración del Chat",
+    "model": "Modelo de IA",
+    "temperature": "Temperatura",
+    "max_tokens": "Máximo de Tokens",
+    "system_prompt": "Prompt del Sistema"
+  },
+  "usage": {
+    "tokens_remaining": "Tokens Restantes",
+    "tokens_used": "Tokens Utilizados",
+    "conversations": "Conversaciones",
+    "messages": "Mensajes"
+  },
+  "admin": {
+    "title": "Administración del Chat",
+    "conversations": "Todas las Conversaciones",
+    "users": "Usuarios del Chat",
+    "stats": "Estadísticas",
+    "total_conversations": "Total de Conversaciones",
+    "total_messages": "Total de Mensajes",
+    "avg_messages": "Promedio de Mensajes/Conv",
+    "with_users": "Con Usuarios"
+  }
+}

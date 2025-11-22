@@ -1,0 +1,54 @@
+{
+  "title": "AI Chat",
+  "conversation": {
+    "new": "New Conversation",
+    "title": "Conversation Title",
+    "name_placeholder": "Enter conversation name",
+    "select": "Select a conversation",
+    "delete": "Delete Conversation",
+    "delete_confirm": "Are you sure you want to delete this conversation? All messages will be lost.",
+    "rename": "Rename Conversation",
+    "empty": "No conversations yet",
+    "create_first": "Create your first conversation to get started"
+  },
+  "message": {
+    "input_placeholder": "Type your message here...",
+    "send": "Send",
+    "sending": "Sending...",
+    "empty": "No messages yet",
+    "start_chat": "Start chatting to see messages here",
+    "copy": "Copy message",
+    "copied": "Message copied",
+    "regenerate": "Regenerate response",
+    "stop": "Stop generating"
+  },
+  "model": {
+    "select": "Select Model",
+    "grok-beta": "Grok Beta",
+    "grok-2-latest": "Grok 2 Latest",
+    "grok-2-1212": "Grok 2 (Dec 12)"
+  },
+  "settings": {
+    "title": "Chat Settings",
+    "model": "AI Model",
+    "temperature": "Temperature",
+    "max_tokens": "Max Tokens",
+    "system_prompt": "System Prompt"
+  },
+  "usage": {
+    "tokens_remaining": "Tokens Remaining",
+    "tokens_used": "Tokens Used",
+    "conversations": "Conversations",
+    "messages": "Messages"
+  },
+  "admin": {
+    "title": "Chat Administration",
+    "conversations": "All Conversations",
+    "users": "Chat Users",
+    "stats": "Statistics",
+    "total_conversations": "Total Conversations",
+    "total_messages": "Total Messages",
+    "avg_messages": "Avg Messages/Conv",
+    "with_users": "With Users"
+  }
+}

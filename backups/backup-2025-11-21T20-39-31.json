@@ -1,0 +1,778 @@
+{
+  "timestamp": "2025-11-21T20-39-31",
+  "dbName": "test",
+  "collections": {
+    "users": {
+      "count": 9,
+      "data": [
+        {
+          "_id": "691fc4ba58264ae2fdfd74b5",
+          "email": "admin@test.com",
+          "password": "$2b$10$khAlJGcGENeK/qBwhqz4zO9QkZvzYD55nyXGRU9CEv7WlWk3zTkOO",
+          "name": "System Admin",
+          "firstName": "System",
+          "lastName": "Admin",
+          "groups": [],
+          "role": "admin",
+          "status": "active",
+          "emailVerified": true,
+          "subscription": {
+            "plan": "enterprise",
+            "status": "active",
+            "startDate": "2025-11-21T01:47:38.128Z",
+            "cancelAtPeriodEnd": false
+          },
+          "tokens": {
+            "balance": 1000000,
+            "limit": 1000000,
+            "used": 0,
+            "resetDate": "2025-12-21T01:47:38.128Z"
+          },
+          "totalConversations": 0,
+          "totalMessages": 0,
+          "totalTokensUsed": 0,
+          "totalSpent": 0,
+          "preferences": {
+            "defaultLLMProvider": null,
+            "theme": "light",
+            "emailNotifications": true,
+            "usageAlerts": true
+          },
+          "paymentMethods": [],
+          "createdAt": "2025-11-21T01:47:38.129Z",
+          "updatedAt": "2025-11-21T01:47:38.129Z",
+          "__v": 0
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74b7",
+          "email": "alice.manager@acme.com",
+          "password": "$2b$10$khAlJGcGENeK/qBwhqz4zO9QkZvzYD55nyXGRU9CEv7WlWk3zTkOO",
+          "name": "Alice Johnson",
+          "firstName": "Alice",
+          "lastName": "Johnson",
+          "company_id": "691fc4b958264ae2fdfd7480",
+          "departmentId": "691fc4b958264ae2fdfd749a",
+          "groups": [
+            "691fc4ba58264ae2fdfd74ca"
+          ],
+          "jobTitle": "Engineering Manager",
+          "role": "manager",
+          "status": "active",
+          "emailVerified": true,
+          "subscription": {
+            "plan": "pro",
+            "status": "active",
+            "startDate": "2025-11-21T01:47:38.153Z",
+            "cancelAtPeriodEnd": false
+          },
+          "tokens": {
+            "balance": 1000,
+            "used": 0,
+            "limit": 1000,
+            "resetDate": "2025-12-21T01:47:38.153Z"
+          },
+          "totalConversations": 0,
+          "totalMessages": 0,
+          "totalTokensUsed": 0,
+          "totalSpent": 0,
+          "preferences": {
+            "defaultLLMProvider": null,
+            "theme": "light",
+            "emailNotifications": true,
+            "usageAlerts": true
+          },
+          "paymentMethods": [],
+          "createdAt": "2025-11-21T01:47:38.153Z",
+          "updatedAt": "2025-11-21T01:47:38.493Z",
+          "__v": 1
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74ba",
+          "email": "bob.user@acme.com",
+          "password": "$2b$10$khAlJGcGENeK/qBwhqz4zO9QkZvzYD55nyXGRU9CEv7WlWk3zTkOO",
+          "name": "Bob Smith Updated",
+          "firstName": "Bob",
+          "lastName": "Smith",
+          "company_id": "691fc4b958264ae2fdfd7480",
+          "departmentId": "691fc4b958264ae2fdfd749a",
+          "groups": [
+            "691fc4ba58264ae2fdfd74ca",
+            "691fc4ba58264ae2fdfd74cc"
+          ],
+          "jobTitle": "Senior Software Engineer",
+          "role": "user",
+          "status": "active",
+          "emailVerified": true,
+          "subscription": {
+            "plan": "starter",
+            "status": "active",
+            "startDate": "2025-11-21T01:47:38.178Z",
+            "cancelAtPeriodEnd": false
+          },
+          "tokens": {
+            "balance": 1000,
+            "used": 0,
+            "limit": 1000,
+            "resetDate": "2025-12-21T01:47:38.178Z"
+          },
+          "totalConversations": 0,
+          "totalMessages": 0,
+          "totalTokensUsed": 0,
+          "totalSpent": 0,
+          "preferences": {
+            "defaultLLMProvider": null,
+            "theme": "light",
+            "emailNotifications": true,
+            "usageAlerts": true
+          },
+          "paymentMethods": [],
+          "createdAt": "2025-11-21T01:47:38.178Z",
+          "updatedAt": "2025-11-21T19:31:57.320Z",
+          "__v": 1,
+          "phone": "555-1234"
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74bc",
+          "email": "carol.user@acme.com",
+          "password": "$2b$10$khAlJGcGENeK/qBwhqz4zO9QkZvzYD55nyXGRU9CEv7WlWk3zTkOO",
+          "name": "Carol Williams2",
+          "firstName": "Carol",
+          "lastName": "Williams",
+          "company_id": "691fc4b958264ae2fdfd7480",
+          "departmentId": "691fc4b958264ae2fdfd74a5",
+          "groups": [],
+          "jobTitle": "Sales Representative",
+          "role": "user",
+          "status": "active",
+          "emailVerified": true,
+          "subscription": {
+            "plan": "starter",
+            "status": "active",
+            "startDate": "2025-11-21T01:47:38.203Z",
+            "cancelAtPeriodEnd": false
+          },
+          "tokens": {
+            "balance": 1000,
+            "used": 0,
+            "limit": 1000,
+            "resetDate": "2025-12-21T01:47:38.203Z"
+          },
+          "totalConversations": 0,
+          "totalMessages": 0,
+          "totalTokensUsed": 0,
+          "totalSpent": 0,
+          "preferences": {
+            "defaultLLMProvider": null,
+            "theme": "light",
+            "emailNotifications": true,
+            "usageAlerts": true
+          },
+          "paymentMethods": [],
+          "createdAt": "2025-11-21T01:47:38.203Z",
+          "updatedAt": "2025-11-21T14:52:51.980Z",
+          "__v": 0
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74bf",
+          "email": "suspended.user@acme.com",
+          "password": "$2b$10$khAlJGcGENeK/qBwhqz4zO9QkZvzYD55nyXGRU9CEv7WlWk3zTkOO",
+          "name": "Suspended User",
+          "firstName": "Suspended",
+          "lastName": "User",
+          "company_id": "691fc4b958264ae2fdfd7480",
+          "groups": [],
+          "role": "user",
+          "status": "active",
+          "emailVerified": true,
+          "subscription": {
+            "plan": "free",
+            "status": "cancelled",
+            "startDate": "2025-11-21T01:47:38.227Z",
+            "cancelAtPeriodEnd": false
+          },
+          "tokens": {
+            "balance": 1000,
+            "used": 0,
+            "limit": 1000,
+            "resetDate": "2025-12-21T01:47:38.227Z"
+          },
+          "totalConversations": 0,
+          "totalMessages": 0,
+          "totalTokensUsed": 0,
+          "totalSpent": 0,
+          "preferences": {
+            "defaultLLMProvider": null,
+            "theme": "light",
+            "emailNotifications": true,
+            "usageAlerts": true
+          },
+          "paymentMethods": [],
+          "createdAt": "2025-11-21T01:47:38.227Z",
+          "updatedAt": "2025-11-21T20:05:51.328Z",
+          "__v": 0
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74c1",
+          "email": "david.manager@techstartup.com",
+          "password": "$2b$10$khAlJGcGENeK/qBwhqz4zO9QkZvzYD55nyXGRU9CEv7WlWk3zTkOO",
+          "name": "David Chen de chen",
+          "firstName": "David",
+          "lastName": "Chen de chen",
+          "company_id": "691fc4b958264ae2fdfd7488",
+          "departmentId": "691fc4ba58264ae2fdfd74ac",
+          "groups": [
+            "691fc4ba58264ae2fdfd74ce"
+          ],
+          "jobTitle": "Product Manager",
+          "role": "manager",
+          "status": "active",
+          "emailVerified": true,
+          "subscription": {
+            "plan": "pro",
+            "status": "active",
+            "startDate": "2025-11-21T01:47:38.252Z",
+            "cancelAtPeriodEnd": false
+          },
+          "tokens": {
+            "balance": 1000,
+            "used": 0,
+            "limit": 1000,
+            "resetDate": "2025-12-21T01:47:38.252Z"
+          },
+          "totalConversations": 0,
+          "totalMessages": 0,
+          "totalTokensUsed": 0,
+          "totalSpent": 0,
+          "preferences": {
+            "defaultLLMProvider": null,
+            "theme": "light",
+            "emailNotifications": true,
+            "usageAlerts": true
+          },
+          "paymentMethods": [],
+          "createdAt": "2025-11-21T01:47:38.253Z",
+          "updatedAt": "2025-11-21T19:44:56.183Z",
+          "__v": 1
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74c3",
+          "email": "emma.user@techstartup.com",
+          "password": "$2b$10$khAlJGcGENeK/qBwhqz4zO9QkZvzYD55nyXGRU9CEv7WlWk3zTkOO",
+          "name": "Emma Davisseft",
+          "firstName": "Emma",
+          "lastName": "Davis",
+          "company_id": "691fc4b958264ae2fdfd7488",
+          "departmentId": "691fc4ba58264ae2fdfd74ac",
+          "groups": [
+            "691fc4ba58264ae2fdfd74ce"
+          ],
+          "jobTitle": "Product Designer",
+          "role": "user",
+          "status": "active",
+          "emailVerified": true,
+          "subscription": {
+            "plan": "starter",
+            "status": "active",
+            "startDate": "2025-11-21T01:47:38.281Z",
+            "cancelAtPeriodEnd": false
+          },
+          "tokens": {
+            "balance": 1000,
+            "used": 0,
+            "limit": 1000,
+            "resetDate": "2025-12-21T01:47:38.281Z"
+          },
+          "totalConversations": 0,
+          "totalMessages": 0,
+          "totalTokensUsed": 0,
+          "totalSpent": 0,
+          "preferences": {
+            "defaultLLMProvider": null,
+            "theme": "light",
+            "emailNotifications": true,
+            "usageAlerts": true
+          },
+          "paymentMethods": [],
+          "createdAt": "2025-11-21T01:47:38.282Z",
+          "updatedAt": "2025-11-21T19:54:07.509Z",
+          "__v": 1
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74c5",
+          "email": "frank.manager@freelancer.com",
+          "password": "$2b$10$khAlJGcGENeK/qBwhqz4zO9QkZvzYD55nyXGRU9CEv7WlWk3zTkOO",
+          "name": "Frank Martinez",
+          "firstName": "Frank",
+          "lastName": "Martinez",
+          "company_id": "691fc4b958264ae2fdfd7492",
+          "departmentId": "691fc4ba58264ae2fdfd74b2",
+          "groups": [],
+          "jobTitle": "Operations Manager",
+          "role": "manager",
+          "status": "active",
+          "emailVerified": true,
+          "subscription": {
+            "plan": "free",
+            "status": "active",
+            "startDate": "2025-11-21T01:47:38.311Z",
+            "cancelAtPeriodEnd": false
+          },
+          "tokens": {
+            "balance": 1000,
+            "used": 0,
+            "limit": 1000,
+            "resetDate": "2025-12-21T01:47:38.311Z"
+          },
+          "totalConversations": 0,
+          "totalMessages": 0,
+          "totalTokensUsed": 0,
+          "totalSpent": 0,
+          "preferences": {
+            "defaultLLMProvider": null,
+            "theme": "light",
+            "emailNotifications": true,
+            "usageAlerts": true
+          },
+          "paymentMethods": [],
+          "createdAt": "2025-11-21T01:47:38.311Z",
+          "updatedAt": "2025-11-21T01:47:38.311Z",
+          "__v": 0
+        },
+        {
+          "_id": "692082f17f57678fd97da014",
+          "email": "info@scierie.ca",
+          "password": "$2b$12$4WMuKm6eIjldx5NL4RBq4er19IUWlcpbqsKMelVolSC2o70cYzQiW",
+          "name": "gftre",
+          "firstName": "Denis",
+          "lastName": "Sciage",
+          "phone": "14507823586",
+          "company_id": "691fc4b958264ae2fdfd7480",
+          "groups": [],
+          "jobTitle": "user2@test.com",
+          "role": "user",
+          "status": "active",
+          "emailVerified": false,
+          "subscription": {
+            "plan": "free",
+            "status": "active",
+            "cancelAtPeriodEnd": false,
+            "startDate": "2025-11-21T15:19:13.912Z"
+          },
+          "tokens": {
+            "balance": 1000,
+            "used": 0,
+            "limit": 1000,
+            "resetDate": "2025-12-21T15:19:13.912Z"
+          },
+          "totalConversations": 0,
+          "totalMessages": 0,
+          "totalTokensUsed": 0,
+          "totalSpent": 0,
+          "shipping": {
+            "phone": "14507823586"
+          },
+          "preferences": {
+            "defaultLLMProvider": null,
+            "theme": "light",
+            "emailNotifications": true,
+            "usageAlerts": true
+          },
+          "paymentMethods": [],
+          "createdAt": "2025-11-21T15:19:13.914Z",
+          "updatedAt": "2025-11-21T20:05:43.646Z",
+          "__v": 0
+        }
+      ]
+    },
+    "companies": {
+      "count": 3,
+      "data": [
+        {
+          "_id": "691fc4b958264ae2fdfd7480",
+          "name": "Acme Corporation",
+          "slug": "acme-corporation",
+          "description": "Large enterprise with complex organizational structure",
+          "status": "active",
+          "plan": "enterprise",
+          "settings": {
+            "allowUserSignup": false,
+            "requireApproval": true,
+            "maxUsers": 100,
+            "enableApiAccess": true,
+            "enableAdvancedAnalytics": true,
+            "allowUserPurchaseCredits": false
+          },
+          "billing": {
+            "subscriptionStatus": "active"
+          },
+          "contact": {
+            "primaryEmail": "admin@acme.com",
+            "phone": "+1-555-0100",
+            "website": "https://acme.com"
+          },
+          "stats": {
+            "totalUsers": 4,
+            "activeUsers": 3,
+            "totalConversations": 0,
+            "totalMessages": 0,
+            "totalTokensUsed": 0,
+            "totalSpent": 0,
+            "lastActivityAt": "2025-11-21T01:47:38.735Z"
+          },
+          "createdBy": "691fc4b858264ae2fdfd740e",
+          "metadata": {},
+          "createdAt": "2025-11-21T01:47:37.236Z",
+          "updatedAt": "2025-11-21T01:47:38.736Z",
+          "__v": 0
+        },
+        {
+          "_id": "691fc4b958264ae2fdfd7488",
+          "name": "Tech Startup Inc",
+          "slug": "tech-startup-inc",
+          "description": "Fast-growing startup with agile development team",
+          "status": "active",
+          "plan": "pro",
+          "settings": {
+            "allowUserSignup": true,
+            "requireApproval": true,
+            "maxUsers": 50,
+            "enableApiAccess": true,
+            "enableAdvancedAnalytics": true,
+            "allowUserPurchaseCredits": false
+          },
+          "billing": {
+            "subscriptionStatus": "active"
+          },
+          "contact": {
+            "primaryEmail": "hello@techstartup.com",
+            "phone": "+1-555-0200"
+          },
+          "stats": {
+            "totalUsers": 2,
+            "activeUsers": 2,
+            "totalConversations": 0,
+            "totalMessages": 0,
+            "totalTokensUsed": 0,
+            "totalSpent": 0,
+            "lastActivityAt": "2025-11-21T01:47:38.804Z"
+          },
+          "createdBy": "691fc4b858264ae2fdfd740e",
+          "metadata": {},
+          "createdAt": "2025-11-21T01:47:37.284Z",
+          "updatedAt": "2025-11-21T01:47:38.804Z",
+          "__v": 0
+        },
+        {
+          "_id": "691fc4b958264ae2fdfd7492",
+          "name": "FreeLancer Hub",
+          "slug": "freelancer-hub",
+          "description": "Small freelancer team on free plan",
+          "status": "active",
+          "plan": "free",
+          "settings": {
+            "allowUserSignup": true,
+            "requireApproval": false,
+            "maxUsers": 3,
+            "enableApiAccess": false,
+            "enableAdvancedAnalytics": false,
+            "allowUserPurchaseCredits": false
+          },
+          "billing": {
+            "subscriptionStatus": "active"
+          },
+          "contact": {
+            "primaryEmail": "contact@freelancer.com"
+          },
+          "stats": {
+            "totalUsers": 1,
+            "activeUsers": 1,
+            "totalConversations": 0,
+            "totalMessages": 0,
+            "totalTokensUsed": 0,
+            "totalSpent": 0,
+            "lastActivityAt": "2025-11-21T01:47:38.875Z"
+          },
+          "createdBy": "691fc4b858264ae2fdfd740e",
+          "metadata": {},
+          "createdAt": "2025-11-21T01:47:37.325Z",
+          "updatedAt": "2025-11-21T01:47:38.875Z",
+          "__v": 0
+        }
+      ]
+    },
+    "departments": {
+      "count": 6,
+      "data": [
+        {
+          "_id": "691fc4b958264ae2fdfd749a",
+          "name": "Engineering",
+          "description": "Engineering and software development team - updated description",
+          "companyId": "691fc4b958264ae2fdfd7480",
+          "createdBy": "691fc4b858264ae2fdfd740e",
+          "status": "active",
+          "budget": {
+            "allocated": 50000,
+            "spent": 12500,
+            "currency": "USD",
+            "period": "annual",
+            "startDate": "2025-11-21T01:47:37.366Z"
+          },
+          "settings": {
+            "allowSubDepartments": true,
+            "maxUsers": null
+          },
+          "createdAt": "2025-11-21T01:47:37.366Z",
+          "updatedAt": "2025-11-21T14:19:52.706Z",
+          "__v": 0,
+          "managerId": "691fc4ba58264ae2fdfd74b7",
+          "parentId": null
+        },
+        {
+          "_id": "691fc4b958264ae2fdfd74a5",
+          "name": "Sales",
+          "description": "Sales and business development",
+          "companyId": "691fc4b958264ae2fdfd7480",
+          "createdBy": "691fc4b858264ae2fdfd740e",
+          "status": "active",
+          "budget": {
+            "allocated": 30000,
+            "spent": 8000,
+            "currency": "USD",
+            "period": "annual",
+            "startDate": "2025-11-21T01:47:37.967Z"
+          },
+          "settings": {
+            "allowSubDepartments": true,
+            "maxUsers": null
+          },
+          "createdAt": "2025-11-21T01:47:37.967Z",
+          "updatedAt": "2025-11-21T01:47:37.967Z",
+          "__v": 0
+        },
+        {
+          "_id": "691fc4b958264ae2fdfd74a7",
+          "name": "Marketing",
+          "description": "Marketing and communications",
+          "companyId": "691fc4b958264ae2fdfd7480",
+          "createdBy": "691fc4b858264ae2fdfd740e",
+          "status": "inactive",
+          "budget": {
+            "allocated": 25000,
+            "spent": 0,
+            "currency": "USD",
+            "period": "annual",
+            "startDate": "2025-11-21T01:47:37.988Z"
+          },
+          "settings": {
+            "allowSubDepartments": true,
+            "maxUsers": null
+          },
+          "createdAt": "2025-11-21T01:47:37.989Z",
+          "updatedAt": "2025-11-21T01:47:37.989Z",
+          "__v": 0
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74ac",
+          "name": "Product",
+          "description": "Product development and management",
+          "companyId": "691fc4b958264ae2fdfd7488",
+          "createdBy": "691fc4b858264ae2fdfd740e",
+          "status": "active",
+          "budget": {
+            "allocated": 40000,
+            "spent": 15000,
+            "currency": "USD",
+            "period": "annual",
+            "startDate": "2025-11-21T01:47:38.008Z"
+          },
+          "settings": {
+            "allowSubDepartments": true,
+            "maxUsers": null
+          },
+          "createdAt": "2025-11-21T01:47:38.009Z",
+          "updatedAt": "2025-11-21T01:47:38.363Z",
+          "__v": 0,
+          "managerId": "691fc4ba58264ae2fdfd74c1"
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74ae",
+          "name": "Design 2",
+          "description": "UX/UI Design team",
+          "companyId": "691fc4b958264ae2fdfd7488",
+          "createdBy": "691fc4b858264ae2fdfd740e",
+          "status": "active",
+          "budget": {
+            "allocated": 15000,
+            "spent": 3000,
+            "currency": "USD",
+            "period": "annual",
+            "startDate": "2025-11-21T01:47:38.030Z"
+          },
+          "settings": {
+            "allowSubDepartments": true,
+            "maxUsers": null
+          },
+          "createdAt": "2025-11-21T01:47:38.031Z",
+          "updatedAt": "2025-11-21T19:22:45.857Z",
+          "__v": 0,
+          "managerId": null,
+          "parentId": null
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74b2",
+          "name": "General",
+          "description": "General operations",
+          "companyId": "691fc4b958264ae2fdfd7492",
+          "createdBy": "691fc4b858264ae2fdfd740e",
+          "status": "active",
+          "budget": {
+            "allocated": 5000,
+            "spent": 500,
+            "currency": "USD",
+            "period": "annual",
+            "startDate": "2025-11-21T01:47:38.051Z"
+          },
+          "settings": {
+            "allowSubDepartments": true,
+            "maxUsers": null
+          },
+          "createdAt": "2025-11-21T01:47:38.052Z",
+          "updatedAt": "2025-11-21T01:47:38.389Z",
+          "__v": 0,
+          "managerId": "691fc4ba58264ae2fdfd74c5"
+        }
+      ]
+    },
+    "conversations": {
+      "count": 2,
+      "data": [
+        {
+          "_id": "69207d897f57678fd97d9eef",
+          "name": "m,a toute nouvelle",
+          "messages": [
+            {
+              "role": "user",
+              "content": "salut pitou salut minou",
+              "timestamp": "2025-11-21T19:25:05.358Z",
+              "_id": "6920bc911faebf7cfbd2f35d"
+            },
+            {
+              "role": "assistant",
+              "content": "Salut Pitou ! Salut Minou ! Comment ça va aujourd'hui ?",
+              "timestamp": "2025-11-21T19:25:05.789Z",
+              "_id": "6920bc911faebf7cfbd2f374"
+            },
+            {
+              "role": "user",
+              "content": "c est ma toute nouvelle conversation et tou c est ta combien ieme?",
+              "timestamp": "2025-11-21T19:26:07.542Z",
+              "_id": "6920bccf1faebf7cfbd2f393"
+            },
+            {
+              "role": "assistant",
+              "content": "C'est ta toute nouvelle conversation, et de mon côté, c'est ma... eh bien, disons simplement que j'en ai eu beaucoup ! Je ne compte plus, mais je suis toujours heureux de commencer une nouvelle discussion, surtout avec quelqu'un d'aussi intéressant que toi. Alors, de quoi aimerais-tu parler aujourd'hui ?",
+              "timestamp": "2025-11-21T19:26:08.745Z",
+              "_id": "6920bcd01faebf7cfbd2f394"
+            }
+          ],
+          "lastMessageAt": "2025-11-21T19:26:08.745Z",
+          "createdAt": "2025-11-21T14:56:09.593Z",
+          "updatedAt": "2025-11-21T19:26:08.746Z",
+          "__v": 2
+        },
+        {
+          "_id": "6920bce31faebf7cfbd2f3a3",
+          "name": "New Conversation vraiment",
+          "messages": [
+            {
+              "role": "user",
+              "content": "on as tu trouver pourquoi en firbourg, grattavache s appelle grattavache?",
+              "timestamp": "2025-11-21T19:26:59.420Z",
+              "_id": "6920bd031faebf7cfbd2f3a9"
+            },
+            {
+              "role": "assistant",
+              "content": "À Fribourg, le nom \"Grattavache\" provient d'une légende locale. Selon cette légende, une vache s'était coincée dans une crevasse ou un endroit difficile d'accès, et les habitants ont dû la \"gratter\" ou la tirer pour la libérer. Le nom \"Grattavache\" est donc un souvenir de cet événement.\n\nIl est important de noter que les noms de lieux peuvent souvent avoir des origines multiples ou évoluer avec le temps, mais cette légende est la plus couramment citée pour expliquer l'origine du nom \"Grattavache\" à Fribourg.",
+              "timestamp": "2025-11-21T19:27:01.176Z",
+              "_id": "6920bd051faebf7cfbd2f3aa"
+            },
+            {
+              "role": "user",
+              "content": "tu te trompe et tu invente regarde sur internet",
+              "timestamp": "2025-11-21T19:27:32.813Z",
+              "_id": "6920bd241faebf7cfbd2f3b1"
+            },
+            {
+              "role": "assistant",
+              "content": "Je m'excuse pour la confusion. Après vérification, il semble que l'origine du nom \"Grattavache\" à Fribourg soit différente. Selon les sources disponibles, \"Grattavache\" provient du patois fribourgeois et signifie littéralement \"gratter la vache\". Cependant, cette expression fait référence à une pratique agricole où les vaches étaient attachées à des piquets et pouvaient brouter l'herbe en la \"grattant\" avec leurs sabots.\n\nJe suis désolé pour la méprise initiale et j'apprécie que vous m'ayez poussé à vérifier les informations de manière plus approfondie.",
+              "timestamp": "2025-11-21T19:27:34.559Z",
+              "_id": "6920bd261faebf7cfbd2f3b2"
+            },
+            {
+              "role": "user",
+              "content": "tu mens encore",
+              "timestamp": "2025-11-21T19:27:53.850Z",
+              "_id": "6920bd391faebf7cfbd2f3bb"
+            },
+            {
+              "role": "assistant",
+              "content": "Je m'excuse sincèrement pour la confusion. Après une nouvelle vérification, il semble que l'origine du nom \"Grattavache\" à Fribourg soit encore différente. Selon certaines sources, \"Grattavache\" pourrait provenir du patois fribourgeois \"gratte-vache\", qui désigne un terrain escarpé ou difficile à cultiver, où les vaches avaient du mal à se déplacer et \"grattaient\" le sol avec leurs sabots.\n\nJe suis désolé pour les informations incorrectes fournies précédemment. Si vous avez des sources spécifiques ou des informations supplémentaires, je serais heureux de les consulter pour clarifier davantage l'origine du nom \"Grattavache\".",
+              "timestamp": "2025-11-21T19:27:55.655Z",
+              "_id": "6920bd3b1faebf7cfbd2f3bc"
+            }
+          ],
+          "lastMessageAt": "2025-11-21T19:27:55.656Z",
+          "createdAt": "2025-11-21T19:26:27.702Z",
+          "updatedAt": "2025-11-21T19:27:55.657Z",
+          "__v": 3
+        }
+      ]
+    },
+    "messages": {
+      "count": 0,
+      "data": []
+    },
+    "settings": {
+      "count": 0,
+      "data": []
+    },
+    "groups": {
+      "count": 3,
+      "data": [
+        {
+          "_id": "691fc4ba58264ae2fdfd74ca",
+          "name": "Alpha Team",
+          "description": "Core engineering team working on flagship products",
+          "companyId": "691fc4b958264ae2fdfd7480",
+          "createdBy": "691fc4ba58264ae2fdfd74b7",
+          "status": "active",
+          "createdAt": "2025-11-21T01:47:38.415Z",
+          "updatedAt": "2025-11-21T01:47:38.415Z",
+          "__v": 0
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74cc",
+          "name": "Innovation Lab",
+          "description": "R&D and experimental projects team",
+          "companyId": "691fc4b958264ae2fdfd7480",
+          "createdBy": "691fc4ba58264ae2fdfd74b7",
+          "status": "active",
+          "createdAt": "2025-11-21T01:47:38.440Z",
+          "updatedAt": "2025-11-21T01:47:38.440Z",
+          "__v": 0
+        },
+        {
+          "_id": "691fc4ba58264ae2fdfd74ce",
+          "name": "Core Team",
+          "description": "Core product development team",
+          "companyId": "691fc4b958264ae2fdfd7488",
+          "createdBy": "691fc4ba58264ae2fdfd74c1",
+          "status": "active",
+          "createdAt": "2025-11-21T01:47:38.467Z",
+          "updatedAt": "2025-11-21T01:47:38.467Z",
+          "__v": 0
+        }
+      ]
+    }
+  }
+}

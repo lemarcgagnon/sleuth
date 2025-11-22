@@ -1,0 +1,35 @@
+{
+  "general": {
+    "unknown": "An unknown error occurred",
+    "server": "Server error. Please try again later.",
+    "network": "Network error. Please check your connection.",
+    "timeout": "Request timeout. Please try again.",
+    "not_found": "Not found",
+    "forbidden": "Access forbidden",
+    "unauthorized": "Unauthorized. Please login.",
+    "bad_request": "Invalid request"
+  },
+  "auth": {
+    "invalid_credentials": "Invalid email or password",
+    "email_exists": "Email already exists",
+    "email_not_found": "Email not found",
+    "invalid_token": "Invalid or expired token",
+    "session_expired": "Your session has expired. Please login again.",
+    "account_suspended": "Your account has been suspended",
+    "email_not_verified": "Please verify your email address",
+    "weak_password": "Password is too weak"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalid_email": "Invalid email address",
+    "min_length": "Must be at least {min} characters",
+    "max_length": "Must be no more than {max} characters",
+    "passwords_dont_match": "Passwords don't match",
+    "invalid_format": "Invalid format"
+  },
+  "api": {
+    "rate_limit": "Too many requests. Please try again later.",
+    "insufficient_tokens": "Insufficient tokens",
+    "quota_exceeded": "Quota exceeded"
+  }
+}

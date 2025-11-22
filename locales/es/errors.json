@@ -1,0 +1,35 @@
+{
+  "general": {
+    "unknown": "Ocurrió un error desconocido",
+    "server": "Error del servidor. Por favor intente más tarde.",
+    "network": "Error de red. Por favor verifique su conexión.",
+    "timeout": "Tiempo de espera agotado. Por favor intente de nuevo.",
+    "not_found": "No encontrado",
+    "forbidden": "Acceso prohibido",
+    "unauthorized": "No autorizado. Por favor inicie sesión.",
+    "bad_request": "Solicitud inválida"
+  },
+  "auth": {
+    "invalid_credentials": "Correo electrónico o contraseña inválidos",
+    "email_exists": "El correo electrónico ya existe",
+    "email_not_found": "Correo electrónico no encontrado",
+    "invalid_token": "Token inválido o expirado",
+    "session_expired": "Su sesión ha expirado. Por favor inicie sesión de nuevo.",
+    "account_suspended": "Su cuenta ha sido suspendida",
+    "email_not_verified": "Por favor verifique su dirección de correo electrónico",
+    "weak_password": "La contraseña es demasiado débil"
+  },
+  "validation": {
+    "required": "Este campo es requerido",
+    "invalid_email": "Dirección de correo electrónico inválida",
+    "min_length": "Debe tener al menos {min} caracteres",
+    "max_length": "No debe tener más de {max} caracteres",
+    "passwords_dont_match": "Las contraseñas no coinciden",
+    "invalid_format": "Formato inválido"
+  },
+  "api": {
+    "rate_limit": "Demasiadas solicitudes. Por favor intente más tarde.",
+    "insufficient_tokens": "Tokens insuficientes",
+    "quota_exceeded": "Cuota excedida"
+  }
+}

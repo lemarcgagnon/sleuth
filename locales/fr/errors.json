@@ -1,0 +1,35 @@
+{
+  "general": {
+    "unknown": "Une erreur inconnue s'est produite",
+    "server": "Erreur du serveur. Veuillez réessayer plus tard.",
+    "network": "Erreur réseau. Veuillez vérifier votre connexion.",
+    "timeout": "Délai d'attente dépassé. Veuillez réessayer.",
+    "not_found": "Non trouvé",
+    "forbidden": "Accès interdit",
+    "unauthorized": "Non autorisé. Veuillez vous connecter.",
+    "bad_request": "Demande invalide"
+  },
+  "auth": {
+    "invalid_credentials": "Email ou mot de passe invalide",
+    "email_exists": "L'email existe déjà",
+    "email_not_found": "Email non trouvé",
+    "invalid_token": "Jeton invalide ou expiré",
+    "session_expired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "account_suspended": "Votre compte a été suspendu",
+    "email_not_verified": "Veuillez vérifier votre adresse email",
+    "weak_password": "Le mot de passe est trop faible"
+  },
+  "validation": {
+    "required": "Ce champ est requis",
+    "invalid_email": "Adresse email invalide",
+    "min_length": "Doit contenir au moins {min} caractères",
+    "max_length": "Ne doit pas dépasser {max} caractères",
+    "passwords_dont_match": "Les mots de passe ne correspondent pas",
+    "invalid_format": "Format invalide"
+  },
+  "api": {
+    "rate_limit": "Trop de requêtes. Veuillez réessayer plus tard.",
+    "insufficient_tokens": "Jetons insuffisants",
+    "quota_exceeded": "Quota dépassé"
+  }
+}

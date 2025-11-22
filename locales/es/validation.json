@@ -1,0 +1,18 @@
+{
+  "required": "{field} es requerido",
+  "email": "Por favor ingrese una dirección de correo electrónico válida",
+  "min": "{field} debe tener al menos {min} caracteres",
+  "max": "{field} no debe tener más de {max} caracteres",
+  "minValue": "{field} debe ser al menos {min}",
+  "maxValue": "{field} no debe ser más de {max}",
+  "pattern": "El formato de {field} es inválido",
+  "match": "{field} debe coincidir con {other}",
+  "unique": "{field} ya existe",
+  "alphanumeric": "{field} debe contener solo letras y números",
+  "numeric": "{field} debe ser un número",
+  "url": "Por favor ingrese una URL válida",
+  "phone": "Por favor ingrese un número de teléfono válido",
+  "date": "Por favor ingrese una fecha válida",
+  "passwords_match": "Las contraseñas deben coincidir",
+  "strong_password": "La contraseña debe contener al menos una letra mayúscula, una letra minúscula, un número y un carácter especial"
+}
