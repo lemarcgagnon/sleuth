@@ -1,12 +1,15 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 export default function MessageInput({
   value,
   onChange,
   onSubmit,
   disabled,
-  placeholder = "Type your message...",
+  placeholder,
 }) {
+  const t = useTranslations('chat.message');
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!disabled && value.trim()) {
@@ -18,7 +21,7 @@ export default function MessageInput({
     <form onSubmit={handleSubmit} style={styles.inputForm}>
       <input
         type="text"
-        placeholder={placeholder}
+        placeholder={placeholder || t('input_placeholder')}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
@@ -32,7 +35,7 @@ export default function MessageInput({
           ...(disabled || !value.trim() ? styles.sendButtonDisabled : {}),
         }}
       >
-        {disabled ? "Sending..." : "Send"}
+        {disabled ? t('sending') : t('send')}
       </button>
     </form>
   );

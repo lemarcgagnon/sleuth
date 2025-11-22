@@ -22,7 +22,10 @@
     "copy": "Copier le message",
     "copied": "Message copié",
     "regenerate": "Régénérer la réponse",
-    "stop": "Arrêter la génération"
+    "stop": "Arrêter la génération",
+    "role_user": "Vous",
+    "role_assistant": "IA",
+    "count": "messages"
   },
   "model": {
     "select": "Sélectionner le Modèle",
@@ -79,9 +82,18 @@
   "buttons": {
     "settings": "Paramètres",
     "new_conversation": "Nouvelle Conversation",
+    "new": "Nouveau",
     "send": "Envoyer",
     "cancel": "Annuler",
     "delete": "Supprimer",
-    "rename": "Renommer"
+    "rename": "Renommer",
+    "home": "Accueil",
+    "dashboard": "Tableau de Bord",
+    "logout": "Déconnexion"
+  },
+  "sidebar": {
+    "title": "Conversations",
+    "loading": "Chargement...",
+    "empty": "Aucune conversation"
   }
 }

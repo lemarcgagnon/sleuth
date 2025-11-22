@@ -22,7 +22,10 @@
     "copy": "Copiar mensaje",
     "copied": "Mensaje copiado",
     "regenerate": "Regenerar respuesta",
-    "stop": "Detener generación"
+    "stop": "Detener generación",
+    "role_user": "Tú",
+    "role_assistant": "IA",
+    "count": "mensajes"
   },
   "model": {
     "select": "Seleccionar Modelo",
@@ -79,9 +82,18 @@
   "buttons": {
     "settings": "Configuración",
     "new_conversation": "Nueva Conversación",
+    "new": "Nuevo",
     "send": "Enviar",
     "cancel": "Cancelar",
     "delete": "Eliminar",
-    "rename": "Renombrar"
+    "rename": "Renombrar",
+    "home": "Inicio",
+    "dashboard": "Panel",
+    "logout": "Cerrar Sesión"
+  },
+  "sidebar": {
+    "title": "Conversaciones",
+    "loading": "Cargando...",
+    "empty": "Sin conversaciones"
   }
 }

@@ -1,6 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 export default function ChatMessage({ message }) {
+  const t = useTranslations('chat.message');
   const isUser = message.role === "user";
 
   return (
@@ -17,7 +20,7 @@ export default function ChatMessage({ message }) {
         }}
       >
         <div style={styles.messageRole}>
-          {isUser ? "You" : "AI"}
+          {isUser ? t('role_user') : t('role_assistant')}
         </div>
         <div style={styles.messageContent}>{message.content}</div>
       </div>

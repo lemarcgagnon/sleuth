@@ -22,7 +22,10 @@
     "copy": "Copy message",
     "copied": "Message copied",
     "regenerate": "Regenerate response",
-    "stop": "Stop generating"
+    "stop": "Stop generating",
+    "role_user": "You",
+    "role_assistant": "AI",
+    "count": "messages"
   },
   "model": {
     "select": "Select Model",
@@ -79,9 +82,18 @@
   "buttons": {
     "settings": "Settings",
     "new_conversation": "New Conversation",
+    "new": "New",
     "send": "Send",
     "cancel": "Cancel",
     "delete": "Delete",
-    "rename": "Rename"
+    "rename": "Rename",
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "logout": "Logout"
+  },
+  "sidebar": {
+    "title": "Conversations",
+    "loading": "Loading...",
+    "empty": "No conversations"
   }
 }

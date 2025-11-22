@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 
 export default function ConversationSidebar({
   conversations,
@@ -13,6 +14,8 @@ export default function ConversationSidebar({
   isLoading,
 }) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations('chat');
   const [editingConvId, setEditingConvId] = useState(null);
   const [editingName, setEditingName] = useState("");
 
@@ -40,38 +43,38 @@ export default function ConversationSidebar({
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     // Redirect to login
-    router.push("/login");
+    router.push(`/${locale}/login`);
   };
 
   return (
     <div style={styles.sidebar}>
       <div style={styles.sidebarHeader}>
-        <h2 style={styles.sidebarTitle}>Conversations</h2>
+        <h2 style={styles.sidebarTitle}>{t('sidebar.title')}</h2>
         <button onClick={onCreateConversation} style={styles.newButton}>
-          + New
+          + {t('buttons.new')}
         </button>
       </div>
 
       <div style={styles.navLinks}>
-        <button onClick={() => router.push("/")} style={styles.navLink}>
-          🏠 Home
+        <button onClick={() => router.push(`/${locale}/`)} style={styles.navLink}>
+          🏠 {t('buttons.home')}
         </button>
-        <button onClick={() => router.push("/settings")} style={styles.navLink}>
-          ⚙️ Settings
+        <button onClick={() => router.push(`/${locale}/settings`)} style={styles.navLink}>
+          ⚙️ {t('buttons.settings')}
         </button>
-        <button onClick={() => router.push("/dashboard")} style={styles.navLink}>
-          📊 Dashboard
+        <button onClick={() => router.push(`/${locale}/dashboard`)} style={styles.navLink}>
+          📊 {t('buttons.dashboard')}
         </button>
         <button onClick={handleLogout} style={styles.logoutButton}>
-          🚪 Logout
+          🚪 {t('buttons.logout')}
         </button>
       </div>
 
       <div style={styles.conversationList}>
         {isLoading ? (
-          <div style={styles.sidebarLoading}>Loading...</div>
+          <div style={styles.sidebarLoading}>{t('sidebar.loading')}</div>
         ) : conversations.length === 0 ? (
-          <div style={styles.sidebarEmpty}>No conversations</div>
+          <div style={styles.sidebarEmpty}>{t('sidebar.empty')}</div>
         ) : (
           conversations.map((conv) => (
             <div
@@ -105,7 +108,7 @@ export default function ConversationSidebar({
                 <div style={styles.conversationInfo}>
                   <div style={styles.conversationName}>{conv.name}</div>
                   <div style={styles.conversationMeta}>
-                    {conv.messageCount || 0} messages
+                    {conv.messageCount || 0} {t('message.count')}
                   </div>
                 </div>
               )}
@@ -113,14 +116,14 @@ export default function ConversationSidebar({
                 <button
                   onClick={(e) => handleStartEdit(conv, e)}
                   style={styles.iconButton}
-                  title="Rename"
+                  title={t('buttons.rename')}
                 >
                   ✏️
                 </button>
                 <button
                   onClick={(e) => onDeleteConversation(conv._id, e)}
                   style={styles.iconButton}
-                  title="Delete"
+                  title={t('buttons.delete')}
                 >
                   🗑️
                 </button>
