@@ -8,7 +8,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations('auth.register');
-  const tCommon = useTranslations();
+  const tCommon = useTranslations('common');
 
   const [formData, setFormData] = useState({
     // Basic Info

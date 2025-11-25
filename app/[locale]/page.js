@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { isAuthenticated } from "@/lib/client/auth";
 
+import LanguageSwitcher from "@/components/common/LanguageSwitcher";
+
 export default function HomePage() {
   const router = useRouter();
   const locale = useLocale();
@@ -106,6 +108,9 @@ export default function HomePage() {
           <div style={styles.logo}>
             <div style={styles.logoIcon}>AI</div>
             <span style={styles.logoText}>{t('nav.logo')}</span>
+            <div style={{ marginLeft: "1rem" }}>
+              <LanguageSwitcher />
+            </div>
           </div>
           <div style={styles.navLinks}>
             {isAuth ? (

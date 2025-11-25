@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { getUser } from "@/lib/client/auth";
 
 export default function UserForm({ user, onSubmit, onCancel, loading, departments: departmentsProp }) {
+  const t = useTranslations("dashboard.users.form");
   const currentUser = getUser();
   const isManager = currentUser?.role === "manager";
 
@@ -254,34 +256,34 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
 
     // Email validation
     if (!formData.email) {
-      newErrors.email = "Email is required";
+      newErrors.email = t("validation.email_required");
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "Invalid email format";
+      newErrors.email = t("validation.email_invalid");
     }
 
     // Password validation (only for new users)
     if (!user) {
       if (!formData.password) {
-        newErrors.password = "Password is required";
+        newErrors.password = t("validation.password_required");
       } else if (formData.password.length < 8) {
-        newErrors.password = "Password must be at least 8 characters";
+        newErrors.password = t("validation.password_length");
       }
 
       if (formData.password !== formData.confirmPassword) {
-        newErrors.confirmPassword = "Passwords do not match";
+        newErrors.confirmPassword = t("validation.password_mismatch");
       }
     } else if (formData.password && formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match";
+      newErrors.confirmPassword = t("validation.password_mismatch");
     }
 
     // Name validation
     if (!formData.name) {
-      newErrors.name = "Name is required";
+      newErrors.name = t("validation.name_required");
     }
 
     // Phone validation (optional but format check if provided)
     if (formData.phone && !/^[\d\s\-\+\(\)]+$/.test(formData.phone)) {
-      newErrors.phone = "Invalid phone number format";
+      newErrors.phone = t("validation.phone_invalid");
     }
 
     setErrors(newErrors);
@@ -391,12 +393,12 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
 
   const renderBasicInfo = () => (
     <div style={styles.section}>
-      <h3 style={styles.sectionTitle}>Basic Information</h3>
+      <h3 style={styles.sectionTitle}>{t("basic_info")}</h3>
 
       <div style={styles.row}>
         <div style={styles.formGroup}>
           <label style={styles.label}>
-            Email <span style={styles.required}>*</span>
+            {t("email_label")} <span style={styles.required}>*</span>
           </label>
           <input
             type="email"
@@ -404,7 +406,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
             value={formData.email}
             onChange={handleChange}
             style={errors.email ? styles.inputError : styles.input}
-            placeholder="user@example.com"
+            placeholder={t("email_placeholder")}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
@@ -415,7 +417,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
 
         <div style={styles.formGroup}>
           <label style={styles.label}>
-            Full Name <span style={styles.required}>*</span>
+            {t("name_label")} <span style={styles.required}>*</span>
           </label>
           <input
             type="text"
@@ -423,7 +425,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
             value={formData.name}
             onChange={handleChange}
             style={errors.name ? styles.inputError : styles.input}
-            placeholder="John Doe"
+            placeholder={t("name_placeholder")}
           />
           {errors.name && <span style={styles.error}>{errors.name}</span>}
         </div>
@@ -431,46 +433,46 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
 
       <div style={styles.row}>
         <div style={styles.formGroup}>
-          <label style={styles.label}>First Name</label>
+          <label style={styles.label}>{t("firstname_label")}</label>
           <input
             type="text"
             name="firstName"
             value={formData.firstName}
             onChange={handleChange}
             style={styles.input}
-            placeholder="John"
+            placeholder={t("firstname_placeholder")}
           />
         </div>
 
         <div style={styles.formGroup}>
-          <label style={styles.label}>Last Name</label>
+          <label style={styles.label}>{t("lastname_label")}</label>
           <input
             type="text"
             name="lastName"
             value={formData.lastName}
             onChange={handleChange}
             style={styles.input}
-            placeholder="Doe"
+            placeholder={t("lastname_placeholder")}
           />
         </div>
       </div>
 
       <div style={styles.row}>
         <div style={styles.formGroup}>
-          <label style={styles.label}>Phone</label>
+          <label style={styles.label}>{t("phone_label")}</label>
           <input
             type="tel"
             name="phone"
             value={formData.phone}
             onChange={handleChange}
             style={errors.phone ? styles.inputError : styles.input}
-            placeholder="+1 (555) 123-4567"
+            placeholder={t("phone_placeholder")}
           />
           {errors.phone && <span style={styles.error}>{errors.phone}</span>}
         </div>
 
         <div style={styles.formGroup}>
-          <label style={styles.label}>Date of Birth</label>
+          <label style={styles.label}>{t("dob_label")}</label>
           <input
             type="date"
             name="dateOfBirth"
@@ -483,26 +485,26 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
 
       <div style={styles.row}>
         <div style={styles.formGroup}>
-          <label style={styles.label}>Company</label>
+          <label style={styles.label}>{t("company_label")}</label>
           <input
             type="text"
             name="company"
             value={formData.company}
             onChange={handleChange}
             style={styles.input}
-            placeholder="Acme Inc."
+            placeholder={t("company_placeholder")}
           />
         </div>
 
         <div style={styles.formGroup}>
-          <label style={styles.label}>Job Title</label>
+          <label style={styles.label}>{t("job_title_label")}</label>
           <input
             type="text"
             name="jobTitle"
             value={formData.jobTitle}
             onChange={handleChange}
             style={styles.input}
-            placeholder="Software Engineer"
+            placeholder={t("job_title_placeholder")}
           />
         </div>
       </div>
@@ -510,7 +512,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
       <div style={styles.row}>
         <div style={styles.formGroup}>
           <label style={styles.label}>
-            Password {!user && <span style={styles.required}>*</span>}
+            {t("password_label")} {!user && <span style={styles.required}>*</span>}
           </label>
           <div style={styles.passwordContainer}>
             <input
@@ -519,7 +521,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
               value={formData.password}
               onChange={handleChange}
               style={errors.password ? styles.inputError : styles.input}
-              placeholder={user ? "Leave blank to keep current" : "Min 8 characters"}
+              placeholder={user ? t("password_placeholder") : t("password_placeholder_new")}
               autoComplete="new-password"
             />
             <button
@@ -532,7 +534,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
           </div>
           {errors.password && <span style={styles.error}>{errors.password}</span>}
           {user && (
-            <small style={styles.hint}>Leave blank to keep current password</small>
+            <small style={styles.hint}>{t("password_hint")}</small>
           )}
           {passwordStrength && (
             <div style={styles.strengthIndicator}>
@@ -559,7 +561,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
 
         <div style={styles.formGroup}>
           <label style={styles.label}>
-            Confirm Password {!user && <span style={styles.required}>*</span>}
+            {t("confirm_password_label")} {!user && <span style={styles.required}>*</span>}
           </label>
           <div style={styles.passwordContainer}>
             <input
@@ -568,7 +570,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
               value={formData.confirmPassword}
               onChange={handleChange}
               style={errors.confirmPassword ? styles.inputError : styles.input}
-              placeholder="Re-enter password"
+              placeholder={t("confirm_password_placeholder")}
               autoComplete="new-password"
             />
             <button
@@ -588,7 +590,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
       <div style={styles.row}>
         <div style={styles.formGroup}>
           <label style={styles.label}>
-            Role <span style={styles.required}>*</span>
+            {t("role_label")} <span style={styles.required}>*</span>
           </label>
           <select
             name="role"
@@ -597,20 +599,20 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
             style={styles.input}
             disabled={isManager && (user?.role === "manager" || user?.role === "admin")}
           >
-            <option value="user">User</option>
-            {!isManager && <option value="manager">Manager</option>}
-            {!isManager && <option value="admin">Admin</option>}
+            <option value="user">{t("roles.user")}</option>
+            {!isManager && <option value="manager">{t("roles.manager")}</option>}
+            {!isManager && <option value="admin">{t("roles.admin")}</option>}
           </select>
           {isManager && (user?.role === "manager" || user?.role === "admin") && (
             <small style={styles.hint}>
-              Managers cannot modify manager or admin roles
+              {t("manager_role_hint")}
             </small>
           )}
         </div>
 
         <div style={styles.formGroup}>
           <label style={styles.label}>
-            Status <span style={styles.required}>*</span>
+            {t("status_label")} <span style={styles.required}>*</span>
           </label>
           <select
             name="status"
@@ -618,26 +620,26 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
             onChange={handleChange}
             style={styles.input}
           >
-            <option value="active">Active</option>
-            <option value="pending_verification">Pending Verification</option>
-            <option value="pending_approval">Pending Approval</option>
-            <option value="suspended">Suspended</option>
-            <option value="deleted">Deleted</option>
+            <option value="active">{t("statuses.active")}</option>
+            <option value="pending_verification">{t("statuses.pending_verification")}</option>
+            <option value="pending_approval">{t("statuses.pending_approval")}</option>
+            <option value="suspended">{t("statuses.suspended")}</option>
+            <option value="deleted">{t("statuses.deleted")}</option>
           </select>
         </div>
       </div>
 
-      <h3 style={styles.sectionTitle}>Company & Department</h3>
+      <h3 style={styles.sectionTitle}>{t("company_department")}</h3>
       <div style={styles.row}>
         <div style={styles.formGroup}>
-          <label style={styles.label}>Company</label>
+          <label style={styles.label}>{t("company_label")}</label>
           <select
             name="company_id"
             value={formData.company_id}
             onChange={handleChange}
             style={styles.input}
           >
-            <option value="">No Company</option>
+            <option value="">{t("no_company")}</option>
             {Array.isArray(companies) && companies.map((company) => (
               <option key={company._id} value={company._id}>
                 {company.name} ({company.plan} plan)
@@ -647,14 +649,14 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
         </div>
 
         <div style={styles.formGroup}>
-          <label style={styles.label}>Department</label>
+          <label style={styles.label}>{t("department_label")}</label>
           <select
             name="departmentId"
             value={formData.departmentId}
             onChange={handleChange}
             style={styles.input}
           >
-            <option value="">No Department</option>
+            <option value="">{t("no_department")}</option>
             {Array.isArray(departments) && departments.map((dept) => (
               <option key={dept._id} value={dept._id}>
                 {dept.name}
@@ -664,7 +666,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
         </div>
       </div>
 
-      <h3 style={styles.sectionTitle}>Admin Controls</h3>
+      <h3 style={styles.sectionTitle}>{t("admin_controls")}</h3>
       <div style={styles.row}>
         <div style={styles.formGroup}>
           <div style={styles.checkboxGroup}>
@@ -677,7 +679,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
               style={styles.checkbox}
             />
             <label htmlFor="emailVerified" style={styles.checkboxLabel}>
-              Email Verified
+              {t("email_verified")}
             </label>
           </div>
         </div>
@@ -685,7 +687,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
 
       <div style={styles.row}>
         <div style={styles.formGroup}>
-          <label style={styles.label}>Token Balance</label>
+          <label style={styles.label}>{t("token_balance")}</label>
           <input
             type="number"
             name="tokenBalance"
@@ -698,7 +700,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
         </div>
 
         <div style={styles.formGroup}>
-          <label style={styles.label}>Token Limit</label>
+          <label style={styles.label}>{t("token_limit")}</label>
           <input
             type="number"
             name="tokenLimit"
@@ -713,32 +715,32 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
 
       <div style={styles.row}>
         <div style={styles.formGroup}>
-          <label style={styles.label}>Subscription Plan</label>
+          <label style={styles.label}>{t("subscription_plan")}</label>
           <select
             name="subscriptionPlan"
             value={formData.subscriptionPlan}
             onChange={handleChange}
             style={styles.input}
           >
-            <option value="free">Free</option>
-            <option value="starter">Starter</option>
-            <option value="pro">Pro</option>
-            <option value="enterprise">Enterprise</option>
+            <option value="free">{t("plans.free")}</option>
+            <option value="starter">{t("plans.starter")}</option>
+            <option value="pro">{t("plans.pro")}</option>
+            <option value="enterprise">{t("plans.enterprise")}</option>
           </select>
         </div>
 
         <div style={styles.formGroup}>
-          <label style={styles.label}>Subscription Status</label>
+          <label style={styles.label}>{t("subscription_status")}</label>
           <select
             name="subscriptionStatus"
             value={formData.subscriptionStatus}
             onChange={handleChange}
             style={styles.input}
           >
-            <option value="active">Active</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="expired">Expired</option>
-            <option value="past_due">Past Due</option>
+            <option value="active">{t("sub_statuses.active")}</option>
+            <option value="cancelled">{t("sub_statuses.cancelled")}</option>
+            <option value="expired">{t("sub_statuses.expired")}</option>
+            <option value="past_due">{t("sub_statuses.past_due")}</option>
           </select>
         </div>
       </div>
@@ -747,99 +749,99 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
 
   const renderBillingInfo = () => (
     <div style={styles.section}>
-      <h3 style={styles.sectionTitle}>Billing Information</h3>
+      <h3 style={styles.sectionTitle}>{t("billing_info")}</h3>
 
       <div style={styles.formGroup}>
-        <label style={styles.label}>Company Name</label>
+        <label style={styles.label}>{t("billing_company")}</label>
         <input
           type="text"
           name="billingCompany"
           value={formData.billingCompany}
           onChange={handleChange}
           style={styles.input}
-          placeholder="Company name for invoices"
+          placeholder={t("billing_company_placeholder")}
         />
       </div>
 
       <div style={styles.formGroup}>
-        <label style={styles.label}>Address Line 1</label>
+        <label style={styles.label}>{t("address_line1")}</label>
         <input
           type="text"
           name="billingLine1"
           value={formData.billingLine1}
           onChange={handleChange}
           style={styles.input}
-          placeholder="123 Main Street"
+          placeholder={t("address_line1_placeholder")}
         />
       </div>
 
       <div style={styles.formGroup}>
-        <label style={styles.label}>Address Line 2</label>
+        <label style={styles.label}>{t("address_line2")}</label>
         <input
           type="text"
           name="billingLine2"
           value={formData.billingLine2}
           onChange={handleChange}
           style={styles.input}
-          placeholder="Suite 100"
+          placeholder={t("address_line2_placeholder")}
         />
       </div>
 
       <div style={styles.row}>
         <div style={styles.formGroup}>
-          <label style={styles.label}>City</label>
+          <label style={styles.label}>{t("city")}</label>
           <input
             type="text"
             name="billingCity"
             value={formData.billingCity}
             onChange={handleChange}
             style={styles.input}
-            placeholder="San Francisco"
+            placeholder={t("city_placeholder")}
           />
         </div>
 
         <div style={styles.formGroup}>
-          <label style={styles.label}>State/Province</label>
+          <label style={styles.label}>{t("state")}</label>
           <input
             type="text"
             name="billingState"
             value={formData.billingState}
             onChange={handleChange}
             style={styles.input}
-            placeholder="CA"
+            placeholder={t("state_placeholder")}
           />
         </div>
       </div>
 
       <div style={styles.row}>
         <div style={styles.formGroup}>
-          <label style={styles.label}>Postal Code</label>
+          <label style={styles.label}>{t("postal_code")}</label>
           <input
             type="text"
             name="billingPostalCode"
             value={formData.billingPostalCode}
             onChange={handleChange}
             style={styles.input}
-            placeholder="94102"
+            placeholder={t("postal_code_placeholder")}
           />
         </div>
 
         <div style={styles.formGroup}>
-          <label style={styles.label}>Country</label>
+          <label style={styles.label}>{t("country")}</label>
           <input
             type="text"
             name="billingCountry"
             value={formData.billingCountry}
             onChange={handleChange}
             style={styles.input}
-            placeholder="United States"
+            placeholder={t("country_placeholder")}
           />
         </div>
       </div>
 
       <div style={styles.row}>
         <div style={styles.formGroup}>
-          <label style={styles.label}>Tax ID</label>
+          <label style={styles.label}>{t("tax_id")}</label>
           <input
             type="text"
             name="taxId"
@@ -851,7 +853,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
         </div>
 
         <div style={styles.formGroup}>
-          <label style={styles.label}>VAT Number</label>
+          <label style={styles.label}>{t("vat_number")}</label>
           <input
             type="text"
             name="vatNumber"
@@ -867,7 +869,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
 
   const renderShippingInfo = () => (
     <div style={styles.section}>
-      <h3 style={styles.sectionTitle}>Shipping Information</h3>
+      <h3 style={styles.sectionTitle}>{t("shipping_info")}</h3>
 
       <div style={styles.checkboxGroup}>
         <input
@@ -879,102 +881,102 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
           style={styles.checkbox}
         />
         <label htmlFor="sameAsBilling" style={styles.checkboxLabel}>
-          Same as billing address
+          {t("same_as_billing")}
         </label>
       </div>
 
       {!formData.sameAsBilling && (
         <>
           <div style={styles.formGroup}>
-            <label style={styles.label}>Address Line 1</label>
+            <label style={styles.label}>{t("address_line1")}</label>
             <input
               type="text"
               name="shippingLine1"
               value={formData.shippingLine1}
               onChange={handleChange}
               style={styles.input}
-              placeholder="123 Main Street"
+              placeholder={t("address_line1_placeholder")}
             />
           </div>
 
           <div style={styles.formGroup}>
-            <label style={styles.label}>Address Line 2</label>
+            <label style={styles.label}>{t("address_line2")}</label>
             <input
               type="text"
               name="shippingLine2"
               value={formData.shippingLine2}
               onChange={handleChange}
               style={styles.input}
-              placeholder="Apt 4B"
+              placeholder={t("address_line2_placeholder")}
             />
           </div>
 
           <div style={styles.row}>
             <div style={styles.formGroup}>
-              <label style={styles.label}>City</label>
+              <label style={styles.label}>{t("city")}</label>
               <input
                 type="text"
                 name="shippingCity"
                 value={formData.shippingCity}
                 onChange={handleChange}
                 style={styles.input}
-                placeholder="San Francisco"
+                placeholder={t("city_placeholder")}
               />
             </div>
 
             <div style={styles.formGroup}>
-              <label style={styles.label}>State/Province</label>
+              <label style={styles.label}>{t("state")}</label>
               <input
                 type="text"
                 name="shippingState"
                 value={formData.shippingState}
                 onChange={handleChange}
                 style={styles.input}
-                placeholder="CA"
+                placeholder={t("state_placeholder")}
               />
             </div>
           </div>
 
           <div style={styles.row}>
             <div style={styles.formGroup}>
-              <label style={styles.label}>Postal Code</label>
+              <label style={styles.label}>{t("postal_code")}</label>
               <input
                 type="text"
                 name="shippingPostalCode"
                 value={formData.shippingPostalCode}
                 onChange={handleChange}
                 style={styles.input}
-                placeholder="94102"
+                placeholder={t("postal_code_placeholder")}
               />
             </div>
 
             <div style={styles.formGroup}>
-              <label style={styles.label}>Country</label>
+              <label style={styles.label}>{t("country")}</label>
               <input
                 type="text"
                 name="shippingCountry"
                 value={formData.shippingCountry}
                 onChange={handleChange}
                 style={styles.input}
-                placeholder="United States"
+                placeholder={t("country_placeholder")}
               />
             </div>
           </div>
 
           <div style={styles.formGroup}>
-            <label style={styles.label}>Shipping Phone</label>
+            <label style={styles.label}>{t("shipping_phone")}</label>
             <input
               type="tel"
               name="shippingPhone"
               value={formData.shippingPhone}
               onChange={handleChange}
               style={styles.input}
-              placeholder="+1 (555) 123-4567"
+              placeholder={t("phone_placeholder")}
             />
           </div>
 
           <div style={styles.formGroup}>
-            <label style={styles.label}>Delivery Instructions</label>
+            <label style={styles.label}>{t("shipping_instructions")}</label>
             <textarea
               name="shippingInstructions"
               value={formData.shippingInstructions}
@@ -997,21 +999,21 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
           onClick={() => setActiveTab("basic")}
           style={activeTab === "basic" ? styles.tabActive : styles.tab}
         >
-          Basic Info
+          {t("basic_info")}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("billing")}
           style={activeTab === "billing" ? styles.tabActive : styles.tab}
         >
-          Billing
+          {t("billing_info")}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("shipping")}
           style={activeTab === "shipping" ? styles.tabActive : styles.tab}
         >
-          Shipping
+          {t("shipping_info")}
         </button>
       </div>
 
@@ -1028,7 +1030,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
           style={styles.cancelButton}
           disabled={loading}
         >
-          Cancel
+          {t("cancel")}
         </button>
         <button
           type="button"
@@ -1036,7 +1038,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
           style={styles.closeButton}
           disabled={loading}
         >
-          Close
+          {t("cancel")}
         </button>
         <button
           type="submit"
@@ -1046,7 +1048,7 @@ export default function UserForm({ user, onSubmit, onCancel, loading, department
           }}
           disabled={loading}
         >
-          {loading ? "Saving..." : user ? "Update User" : "Create User"}
+          {loading ? t("saving") : user ? t("save") : t("save")}
         </button>
       </div>
     </form>

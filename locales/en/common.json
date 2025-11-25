@@ -118,5 +118,10 @@
     "showing": "Showing",
     "to": "to",
     "results": "results"
+  },
+  "auth": {
+    "verify_email": {
+      "resend": "Resend verification email"
+    }
   }
 }

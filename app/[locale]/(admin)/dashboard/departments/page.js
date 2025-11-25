@@ -2,13 +2,21 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import { authFetch, isAuthenticated, isManager, getUser } from "@/lib/client/auth";
 import Loading from "@/components/common/Loading";
 import ErrorBox from "@/components/common/ErrorBox";
 import Modal from "@/components/common/Modal";
+import { theme } from "@/styles/theme";
+import PageHeader from "@/components/common/PageHeader";
+import Card from "@/components/common/Card";
+import Button from "@/components/common/Button";
+import Badge from "@/components/common/Badge";
 
 export default function DepartmentsPage() {
   const router = useRouter();
+  const t = useTranslations("dashboard");
+  const locale = useLocale();
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -41,12 +49,12 @@ export default function DepartmentsPage() {
 
   useEffect(() => {
     if (!isAuthenticated()) {
-      router.push("/login");
+      router.push(`/${locale}/login`);
       return;
     }
 
     if (!isManager()) {
-      router.push("/chat");
+      router.push(`/${locale}/chat`);
       return;
     }
 
@@ -87,7 +95,7 @@ export default function DepartmentsPage() {
       console.log("Response status:", response.status);
 
       if (!response.ok) {
-        throw new Error("Failed to fetch departments");
+        throw new Error(t("error.fetch_departments"));
       }
 
       const data = await response.json();
@@ -187,7 +195,7 @@ export default function DepartmentsPage() {
       if (!response.ok) {
         const data = await response.json();
         console.error(`[Departments] Error:`, data);
-        throw new Error(data.error || "Failed to save department");
+        throw new Error(data.error || t("error.save_department"));
       }
 
       const result = await response.json();
@@ -209,7 +217,7 @@ export default function DepartmentsPage() {
       });
 
       // Show success message
-      alert(editingDept ? "Department updated successfully!" : "Department created successfully!");
+      alert(editingDept ? t("departments.updated") : t("departments.created"));
     } catch (err) {
       console.error(`[Departments] Caught error:`, err);
       alert(err.message);
@@ -238,11 +246,11 @@ export default function DepartmentsPage() {
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || "Failed to delete department");
+        throw new Error(data.error || t("error.delete_department"));
       }
 
       await fetchDepartments();
-      alert(`Department "${deletingDept.name}" deleted successfully!`);
+      alert(t("departments.deleted", { name: deletingDept.name }));
     } catch (err) {
       alert(err.message);
     } finally {
@@ -266,37 +274,34 @@ export default function DepartmentsPage() {
   }
 
   return (
-    <div>
-      <div style={styles.header}>
-        <div>
-          <h1 style={styles.title}>Departments</h1>
-          <p style={styles.subtitle}>
-            Manage departments and organize your team
-          </p>
-        </div>
-        <button onClick={handleCreate} style={styles.createButton}>
-          + Create Department
-        </button>
-      </div>
+    <div style={theme.pageLayout.container}>
+      <PageHeader
+        icon={theme.icons.departments}
+        title={t("departments.title")}
+        subtitle={t("departments.subtitle")}
+        action={true}
+        actionLabel={t("departments.add_department")}
+        onAction={handleCreate}
+      />
 
-      <div style={styles.filters}>
+      <div style={{ display: 'flex', gap: theme.spacing[4], marginBottom: theme.spacing[6], flexWrap: 'wrap' }}>
         <input
           type="text"
-          placeholder="Search departments..."
+          placeholder={t("departments.search_placeholder")}
           value={filters.search}
           onChange={(e) =>
             setFilters({ ...filters, search: e.target.value })
           }
-          style={styles.searchInput}
+          style={{ ...theme.inputStyles.base, flex: 1, minWidth: '300px' }}
         />
 
         {currentUser?.role === 'admin' && (
           <select
             value={filters.companyId}
             onChange={(e) => setFilters({ ...filters, companyId: e.target.value })}
-            style={styles.filterSelect}
+            style={theme.inputStyles.base}
           >
-            <option value="">All Companies</option>
+            <option value="">{t("departments.all_companies")}</option>
             {companies.map((company) => (
               <option key={company._id} value={company._id}>
                 {company.name}
@@ -307,134 +312,128 @@ export default function DepartmentsPage() {
       </div>
 
       {departments.length === 0 ? (
-        <div style={styles.emptyState}>
-          <p>No departments found</p>
-          <button onClick={handleCreate} style={styles.createButton}>
-            Create Your First Department
-          </button>
+        <div style={{ textAlign: 'center', padding: theme.spacing[16], background: theme.colors.neutral.white, borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <p style={{ marginBottom: theme.spacing[4], color: theme.colors.neutral.gray500 }}>{t("departments.no_departments")}</p>
+          <Button onClick={handleCreate}>
+            {t("departments.create_first")}
+          </Button>
         </div>
       ) : (
-        <div style={styles.grid}>
+        <div style={theme.gridLayouts.cards}>
           {departments.map((dept) => (
-            <div key={dept._id} style={styles.card}>
-              <div style={styles.cardHeader}>
-                <h3 style={styles.deptName}>{dept.name}</h3>
-                <div style={styles.cardActions}>
-                  <button
-                    onClick={() => router.push(`/dashboard/departments/${dept._id}`)}
-                    style={styles.viewButton}
-                    title="View Details"
+            <Card key={dept._id} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: theme.spacing[4] }}>
+                <h3 style={{ fontSize: theme.fontSizes.xl, fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, margin: 0 }}>{dept.name}</h3>
+                <div style={{ display: 'flex', gap: theme.spacing[2] }}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => router.push(`/${locale}/dashboard/departments/${dept._id}`)}
+                    title={t("departments.view_details")}
+                    style={{ padding: theme.spacing[1] }}
                   >
-                    👁️
-                  </button>
-                  <button
+                    {theme.icons.view}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleEdit(dept)}
-                    style={styles.editButton}
-                    title="Edit"
+                    title={t("departments.edit")}
+                    style={{ padding: theme.spacing[1] }}
                   >
-                    ✏️
-                  </button>
-                  <button
+                    {theme.icons.edit}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleDelete(dept)}
-                    style={styles.deleteButton}
-                    title="Delete"
+                    title={t("departments.delete")}
                     disabled={actionLoading}
+                    style={{ padding: theme.spacing[1], color: theme.colors.error.main }}
                   >
-                    🗑️
-                  </button>
+                    {theme.icons.delete}
+                  </Button>
                 </div>
               </div>
 
               {dept.description && (
-                <p style={styles.description}>{dept.description}</p>
+                <p style={{ color: theme.colors.neutral.gray600, marginBottom: theme.spacing[4], fontSize: theme.fontSizes.sm, flex: 1 }}>{dept.description}</p>
               )}
 
-              <div style={styles.deptInfo}>
-                <div style={styles.infoRow}>
-                  <span style={styles.label}>Members:</span>
-                  <span style={styles.value}>{dept.memberCount || 0}</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing[3] }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: theme.fontSizes.sm }}>
+                  <span style={{ color: theme.colors.neutral.gray500 }}>{t("departments.members")}:</span>
+                  <span style={{ fontWeight: theme.fontWeights.medium, color: theme.colors.neutral.gray800 }}>{dept.memberCount || 0}</span>
                 </div>
 
                 {dept.managerId && (
-                  <div style={styles.infoRow}>
-                    <span style={styles.label}>Manager:</span>
-                    <span style={styles.value}>{dept.managerId.name}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: theme.fontSizes.sm }}>
+                    <span style={{ color: theme.colors.neutral.gray500 }}>{t("departments.manager")}:</span>
+                    <span style={{ fontWeight: theme.fontWeights.medium, color: theme.colors.neutral.gray800 }}>{dept.managerId.name}</span>
                   </div>
                 )}
 
                 {dept.parentId && (
-                  <div style={styles.infoRow}>
-                    <span style={styles.label}>Parent:</span>
-                    <span style={styles.value}>{dept.parentId.name}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: theme.fontSizes.sm }}>
+                    <span style={{ color: theme.colors.neutral.gray500 }}>{t("departments.parent")}:</span>
+                    <span style={{ fontWeight: theme.fontWeights.medium, color: theme.colors.neutral.gray800 }}>{dept.parentId.name}</span>
                   </div>
                 )}
 
                 {dept.budget && dept.budget.allocated > 0 && (
                   <>
-                    <div style={styles.infoRow}>
-                      <span style={styles.label}>Budget:</span>
-                      <span style={styles.value}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: theme.fontSizes.sm }}>
+                      <span style={{ color: theme.colors.neutral.gray500 }}>{t("departments.budget")}:</span>
+                      <span style={{ fontWeight: theme.fontWeights.medium, color: theme.colors.neutral.gray800 }}>
                         {dept.budget.currency} {dept.budget.spent?.toLocaleString() || 0} / {dept.budget.allocated.toLocaleString()}
                       </span>
                     </div>
-                    <div style={styles.budgetBar}>
+                    <div style={{ height: '8px', background: theme.colors.neutral.gray100, borderRadius: '4px', overflow: 'hidden' }}>
                       <div
                         style={{
-                          ...styles.budgetProgress,
-                          width: `${Math.min(
-                            ((dept.budget.spent || 0) / dept.budget.allocated) * 100,
-                            100
-                          )}%`,
-                          backgroundColor:
-                            (dept.budget.spent || 0) > dept.budget.allocated
-                              ? "#f56565"
-                              : (dept.budget.spent || 0) / dept.budget.allocated > 0.8
-                                ? "#ed8936"
-                                : "#48bb78",
+                          height: '100%',
+                          width: `${Math.min(((dept.budget.spent || 0) / dept.budget.allocated) * 100, 100)}%`,
+                          backgroundColor: (dept.budget.spent || 0) > dept.budget.allocated
+                            ? theme.colors.error.main
+                            : (dept.budget.spent || 0) / dept.budget.allocated > 0.8
+                              ? theme.colors.warning.main
+                              : theme.colors.success.main,
+                          transition: 'width 0.3s ease'
                         }}
                       />
                     </div>
-                    <div style={styles.budgetDetails}>
-                      <span style={styles.budgetLabel}>
-                        {Math.round(
-                          ((dept.budget.spent || 0) / dept.budget.allocated) * 100
-                        )}% used
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: theme.fontSizes.xs, color: theme.colors.neutral.gray500 }}>
+                      <span>
+                        {Math.round(((dept.budget.spent || 0) / dept.budget.allocated) * 100)}% {t("departments.used")}
                       </span>
-                      <span style={styles.budgetLabel}>
-                        {dept.budget.period}
+                      <span>
+                        {t(`departments.form.periods.${dept.budget.period}`)}
                       </span>
                     </div>
                   </>
                 )}
 
-                <div style={styles.infoRow}>
-                  <span style={styles.label}>Status:</span>
-                  <span
-                    style={{
-                      ...styles.badge,
-                      ...(dept.status === "active"
-                        ? styles.badgeActive
-                        : styles.badgeInactive),
-                    }}
-                  >
-                    {dept.status}
-                  </span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: theme.fontSizes.sm }}>
+                  <span style={{ color: theme.colors.neutral.gray500 }}>{t("departments.status")}:</span>
+                  <Badge variant={dept.status === 'active' ? 'success' : 'neutral'}>
+                    {t(`departments.form.statuses.${dept.status}`)}
+                  </Badge>
                 </div>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}
 
       <Modal
         isOpen={showModal}
-        title={editingDept ? "Edit Department" : "Create Department"}
+        title={editingDept ? t("departments.edit_department") : t("departments.add_department")}
         onClose={() => setShowModal(false)}
       >
-        <form onSubmit={handleSubmit} style={styles.form}>
-          <div style={styles.formGroup}>
-            <label style={styles.formLabel}>
-              Name <span style={styles.required}>*</span>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing[4] }}>
+          <div>
+            <label style={theme.inputStyles.label}>
+              {t("departments.table.name")} <span style={{ color: theme.colors.error.main }}>*</span>
             </label>
             <input
               type="text"
@@ -442,33 +441,33 @@ export default function DepartmentsPage() {
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
               }
-              style={styles.input}
+              style={theme.inputStyles.base}
               required
             />
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.formLabel}>Description</label>
+          <div>
+            <label style={theme.inputStyles.label}>{t("departments.form.description_label")}</label>
             <textarea
               value={formData.description}
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              style={styles.textarea}
+              style={{ ...theme.inputStyles.base, minHeight: '100px', resize: 'vertical' }}
               rows={3}
             />
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.formLabel}>Department Manager</label>
+          <div>
+            <label style={theme.inputStyles.label}>{t("departments.form.manager_label")}</label>
             <select
               value={formData.managerId}
               onChange={(e) =>
                 setFormData({ ...formData, managerId: e.target.value })
               }
-              style={styles.input}
+              style={theme.inputStyles.base}
             >
-              <option value="">No manager</option>
+              <option value="">{t("departments.form.no_manager")}</option>
               {managers.map((mgr) => (
                 <option key={mgr._id} value={mgr._id}>
                   {mgr.name} ({mgr.email})
@@ -477,16 +476,16 @@ export default function DepartmentsPage() {
             </select>
           </div>
 
-          <div style={styles.formGroup}>
-            <label style={styles.formLabel}>Parent Department</label>
+          <div>
+            <label style={theme.inputStyles.label}>{t("departments.form.parent_label")}</label>
             <select
               value={formData.parentId}
               onChange={(e) =>
                 setFormData({ ...formData, parentId: e.target.value })
               }
-              style={styles.input}
+              style={theme.inputStyles.base}
             >
-              <option value="">No parent (top-level)</option>
+              <option value="">{t("departments.form.no_parent")}</option>
               {departments
                 .filter((d) => d._id !== editingDept?._id)
                 .map((dept) => (
@@ -497,12 +496,12 @@ export default function DepartmentsPage() {
             </select>
           </div>
 
-          <div style={styles.formSection}>
-            <h3 style={styles.sectionTitle}>Budget Allocation</h3>
+          <div style={{ borderTop: `1px solid ${theme.colors.neutral.gray200}`, paddingTop: theme.spacing[4], marginTop: theme.spacing[2] }}>
+            <h3 style={{ fontSize: theme.fontSizes.lg, fontWeight: theme.fontWeights.bold, marginBottom: theme.spacing[4], color: theme.colors.neutral.gray800 }}>{t("departments.form.budget_allocation")}</h3>
 
-            <div style={styles.formRow}>
-              <div style={styles.formGroup}>
-                <label style={styles.formLabel}>Budget Amount</label>
+            <div style={{ display: 'flex', gap: theme.spacing[4], marginBottom: theme.spacing[4] }}>
+              <div style={{ flex: 1 }}>
+                <label style={theme.inputStyles.label}>{t("departments.form.budget_amount")}</label>
                 <input
                   type="number"
                   min="0"
@@ -517,13 +516,13 @@ export default function DepartmentsPage() {
                       },
                     })
                   }
-                  style={styles.input}
+                  style={theme.inputStyles.base}
                   placeholder="0.00"
                 />
               </div>
 
-              <div style={styles.formGroup}>
-                <label style={styles.formLabel}>Currency</label>
+              <div style={{ width: '120px' }}>
+                <label style={theme.inputStyles.label}>{t("departments.form.currency")}</label>
                 <select
                   value={formData.budget.currency}
                   onChange={(e) =>
@@ -535,7 +534,7 @@ export default function DepartmentsPage() {
                       },
                     })
                   }
-                  style={styles.input}
+                  style={theme.inputStyles.base}
                 >
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
@@ -547,8 +546,8 @@ export default function DepartmentsPage() {
               </div>
             </div>
 
-            <div style={styles.formGroup}>
-              <label style={styles.formLabel}>Budget Period</label>
+            <div>
+              <label style={theme.inputStyles.label}>{t("departments.form.budget_period")}</label>
               <select
                 value={formData.budget.period}
                 onChange={(e) =>
@@ -560,36 +559,31 @@ export default function DepartmentsPage() {
                     },
                   })
                 }
-                style={styles.input}
+                style={theme.inputStyles.base}
               >
-                <option value="monthly">Monthly</option>
-                <option value="quarterly">Quarterly</option>
-                <option value="annual">Annual</option>
-                <option value="custom">Custom</option>
+                <option value="monthly">{t("departments.form.periods.monthly")}</option>
+                <option value="quarterly">{t("departments.form.periods.quarterly")}</option>
+                <option value="annual">{t("departments.form.periods.annual")}</option>
+                <option value="custom">{t("departments.form.periods.custom")}</option>
               </select>
             </div>
           </div>
 
-          <div style={styles.modalActions}>
-            <button
-              type="button"
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: theme.spacing[3], marginTop: theme.spacing[4] }}>
+            <Button
+              variant="ghost"
               onClick={() => setShowModal(false)}
-              style={styles.cancelButton}
               disabled={actionLoading}
             >
-              Cancel
-            </button>
-            <button
+              {t("departments.cancel")}
+            </Button>
+            <Button
               type="submit"
-              style={styles.submitButton}
               disabled={actionLoading}
+              loading={actionLoading}
             >
-              {actionLoading
-                ? "Saving..."
-                : editingDept
-                  ? "Update"
-                  : "Create"}
-            </button>
+              {editingDept ? t("common.actions.update") : t("common.actions.create")}
+            </Button>
           </div>
         </form>
       </Modal>
@@ -599,81 +593,39 @@ export default function DepartmentsPage() {
         <Modal
           isOpen={showDeleteConfirm}
           onClose={cancelDelete}
-          title="Confirm Delete"
+          title={t("departments.confirm_delete")}
         >
-          <div style={{ padding: "1.5rem 0" }}>
-            <div style={{
-              backgroundColor: "#FEF2F2",
-              border: "2px solid #FCA5A5",
-              borderRadius: "8px",
-              padding: "1rem",
-              marginBottom: "1.5rem"
-            }}>
-              <p style={{ margin: 0, fontSize: "1rem", color: "#991B1B" }}>
-                ⚠️ Are you sure you want to delete the department:
-              </p>
-              <p style={{
-                margin: "0.75rem 0 0 0",
-                fontSize: "1.25rem",
-                fontWeight: "bold",
-                color: "#7F1D1D"
-              }}>
-                "{deletingDept.name}"?
-              </p>
-            </div>
-
-            {deletingDept.memberCount > 0 && (
-              <p style={{ color: "#DC2626", fontSize: "0.9rem", marginBottom: "1rem" }}>
-                Note: This department has {deletingDept.memberCount} member(s).
-              </p>
-            )}
-
-            <p style={{ color: "#6B7280", fontSize: "0.9rem" }}>
-              This action cannot be undone.
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '3rem', marginBottom: theme.spacing[4] }}>⚠️</div>
+            <h3 style={{ fontSize: theme.fontSizes.xl, fontWeight: theme.fontWeights.bold, marginBottom: theme.spacing[2] }}>{t("departments.delete_department")}?</h3>
+            <p style={{ color: theme.colors.neutral.gray600, marginBottom: theme.spacing[6] }}>
+              {t("departments.delete_warning")} <strong>{deletingDept.name}</strong>?
+              {deletingDept.memberCount > 0 && (
+                <span style={{ display: 'block', color: theme.colors.error.main, marginTop: theme.spacing[2] }}>
+                  {t("departments.member_note", { count: deletingDept.memberCount })}
+                </span>
+              )}
             </p>
-
-            <div style={{ display: "flex", gap: "1rem", marginTop: "1.5rem" }}>
-              <button
-                type="button"
+            <div style={{ display: 'flex', justifyContent: 'center', gap: theme.spacing[4] }}>
+              <Button
+                variant="ghost"
                 onClick={cancelDelete}
-                style={{
-                  flex: 1,
-                  padding: "0.75rem 1.5rem",
-                  backgroundColor: "#F3F4F6",
-                  color: "#374151",
-                  border: "1px solid #D1D5DB",
-                  borderRadius: "6px",
-                  cursor: "pointer",
-                  fontSize: "1rem",
-                  fontWeight: "500",
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={confirmDelete}
                 disabled={actionLoading}
-                style={{
-                  flex: 1,
-                  padding: "0.75rem 1.5rem",
-                  backgroundColor: "#DC2626",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "6px",
-                  cursor: actionLoading ? "not-allowed" : "pointer",
-                  fontSize: "1rem",
-                  fontWeight: "500",
-                  opacity: actionLoading ? 0.6 : 1,
-                }}
               >
-                {actionLoading ? "Deleting..." : "Yes, Delete"}
-              </button>
+                {t("departments.cancel")}
+              </Button>
+              <Button
+                variant="danger"
+                onClick={confirmDelete}
+                loading={actionLoading}
+                icon={theme.icons.delete}
+              >
+                {actionLoading ? t("departments.deleting") : t("departments.yes_delete")}
+              </Button>
             </div>
           </div>
         </Modal>
       )}
-
 
       {/* Debug Info */}
       <div style={{ marginTop: "2rem", padding: "1rem", backgroundColor: "#f7fafc", border: "1px solid #e2e8f0", borderRadius: "8px", fontSize: "0.85rem", fontFamily: "monospace", color: "#4a5568" }}>
@@ -692,258 +644,3 @@ export default function DepartmentsPage() {
     </div>
   );
 }
-
-const styles = {
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: "2rem",
-  },
-  title: {
-    fontSize: "2rem",
-    fontWeight: "700",
-    color: "#1a202c",
-    margin: 0,
-  },
-  subtitle: {
-    fontSize: "1rem",
-    color: "#718096",
-    marginTop: "0.5rem",
-  },
-  createButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#ffffff",
-    backgroundColor: "#667eea",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-    transition: "background-color 0.2s",
-  },
-  filters: {
-    display: "flex",
-    gap: "1rem",
-    marginBottom: "1.5rem",
-    flexWrap: "wrap",
-  },
-  searchInput: {
-    flex: "1",
-    minWidth: "300px",
-    padding: "0.75rem",
-    fontSize: "1rem",
-    border: "2px solid #e2e8f0",
-    borderRadius: "8px",
-    outline: "none",
-  },
-  filterSelect: {
-    padding: "0.75rem",
-    fontSize: "1rem",
-    border: "2px solid #e2e8f0",
-    borderRadius: "8px",
-    outline: "none",
-    backgroundColor: "#ffffff",
-    cursor: "pointer",
-  },
-  emptyState: {
-    textAlign: "center",
-    padding: "4rem 2rem",
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-    gap: "1.5rem",
-  },
-  card: {
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    padding: "1.5rem",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-    transition: "box-shadow 0.2s",
-  },
-  cardHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: "1rem",
-  },
-  deptName: {
-    fontSize: "1.25rem",
-    fontWeight: "700",
-    color: "#1a202c",
-    margin: 0,
-  },
-  cardActions: {
-    display: "flex",
-    gap: "0.5rem",
-  },
-  viewButton: {
-    padding: "0.25rem",
-    backgroundColor: "transparent",
-    border: "none",
-    cursor: "pointer",
-    fontSize: "1rem",
-    opacity: 0.6,
-    transition: "opacity 0.2s",
-  },
-  editButton: {
-    padding: "0.25rem",
-    backgroundColor: "transparent",
-    border: "none",
-    cursor: "pointer",
-    fontSize: "1rem",
-    opacity: 0.6,
-    transition: "opacity 0.2s",
-  },
-  deleteButton: {
-    padding: "0.25rem",
-    backgroundColor: "transparent",
-    border: "none",
-    cursor: "pointer",
-    fontSize: "1rem",
-    opacity: 0.6,
-    transition: "opacity 0.2s",
-  },
-  description: {
-    fontSize: "0.875rem",
-    color: "#718096",
-    marginBottom: "1rem",
-  },
-  deptInfo: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.5rem",
-  },
-  infoRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  label: {
-    fontSize: "0.875rem",
-    color: "#718096",
-    fontWeight: "600",
-  },
-  value: {
-    fontSize: "0.875rem",
-    color: "#1a202c",
-  },
-  badge: {
-    padding: "0.25rem 0.75rem",
-    borderRadius: "12px",
-    fontSize: "0.75rem",
-    fontWeight: "600",
-    textTransform: "uppercase",
-  },
-  badgeActive: {
-    backgroundColor: "#c6f6d5",
-    color: "#22543d",
-  },
-  badgeInactive: {
-    backgroundColor: "#fed7d7",
-    color: "#c53030",
-  },
-  form: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "1rem",
-  },
-  formGroup: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.5rem",
-  },
-  formLabel: {
-    fontSize: "0.9rem",
-    fontWeight: "600",
-    color: "#1a202c",
-  },
-  required: {
-    color: "#e53e3e",
-  },
-  input: {
-    padding: "0.75rem",
-    fontSize: "0.95rem",
-    border: "2px solid #e2e8f0",
-    borderRadius: "6px",
-    outline: "none",
-    fontFamily: "inherit",
-  },
-  textarea: {
-    padding: "0.75rem",
-    fontSize: "0.95rem",
-    border: "2px solid #e2e8f0",
-    borderRadius: "6px",
-    outline: "none",
-    fontFamily: "inherit",
-    resize: "vertical",
-  },
-  modalActions: {
-    display: "flex",
-    gap: "1rem",
-    justifyContent: "flex-end",
-    marginTop: "1rem",
-  },
-  cancelButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#4a5568",
-    backgroundColor: "#e2e8f0",
-    border: "none",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-  submitButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#ffffff",
-    backgroundColor: "#667eea",
-    border: "none",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-  budgetBar: {
-    width: "100%",
-    height: "8px",
-    backgroundColor: "#e2e8f0",
-    borderRadius: "4px",
-    overflow: "hidden",
-    marginTop: "0.5rem",
-  },
-  budgetProgress: {
-    height: "100%",
-    transition: "width 0.3s ease",
-    borderRadius: "4px",
-  },
-  budgetDetails: {
-    display: "flex",
-    justifyContent: "space-between",
-    marginTop: "0.25rem",
-  },
-  budgetLabel: {
-    fontSize: "0.75rem",
-    color: "#718096",
-  },
-  formSection: {
-    marginTop: "1.5rem",
-    paddingTop: "1.5rem",
-    borderTop: "1px solid #e2e8f0",
-  },
-  sectionTitle: {
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#1a202c",
-    marginBottom: "1rem",
-  },
-  formRow: {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: "1rem",
-  },
-};

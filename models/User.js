@@ -44,7 +44,6 @@ const UserSchema = new mongoose.Schema(
     company_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Company",
-      index: true,
       // Will be required after migration is complete
     },
     departmentId: {
@@ -139,7 +138,6 @@ const UserSchema = new mongoose.Schema(
       },
       stripeCustomerId: {
         type: String,
-        index: true,
       },
       stripeSubscriptionId: {
         type: String,

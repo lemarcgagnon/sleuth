@@ -2,355 +2,355 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import Loading from "@/components/common/Loading";
 import ErrorBox from "@/components/common/ErrorBox";
+import { useModalState } from "@/hooks/useModalState";
+import { theme } from "@/styles/theme";
 import Modal from "@/components/common/Modal";
 import { ChatMessage } from "@/apps/chat/components";
 import { authFetch, isAuthenticated, isManager } from "@/lib/client/auth";
+import PageHeader from "@/components/common/PageHeader";
+import Card from "@/components/common/Card";
+import Button from "@/components/common/Button";
+import Badge from "@/components/common/Badge";
 
 export default function ConversationsPage() {
+  const t = useTranslations("dashboard");
   const router = useRouter();
-  const [conversations, setConversations] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [selectedConversation, setSelectedConversation] = useState(null);
-  const [viewModalOpen, setViewModalOpen] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState(null);
-  const [actionLoading, setActionLoading] = useState(false);
+  const locale = useLocale();
+
+  // UI State
+  const [ui, setUI] = useState({
+    loading: true,
+    error: null,
+    actionLoading: false
+  });
+
+  // Data State
+  const [data, setData] = useState({
+    conversations: [],
+    currentUser: null
+  });
+
+  // Selection State
+  const [selection, setSelection] = useState({
+    selectedConv: null,
+    deleteConfirm: null
+  });
+
+  // Modal State
+  const deleteModal = useModalState();
+  const viewModal = useModalState();
 
   // Filters
-  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState({
+    search: "",
+    status: ""
+  });
   const [skip, setSkip] = useState(0);
   const [total, setTotal] = useState(0);
   const limit = 20;
 
-  // Stats
-  const convStats = {
-    total: conversations.length,
-    totalMessages: conversations.reduce((sum, c) => sum + (c.messageCount || 0), 0),
-    avgMessages:
-      conversations.length > 0
-        ? (
-            conversations.reduce((sum, c) => sum + (c.messageCount || 0), 0) /
-            conversations.length
-          ).toFixed(1)
-        : 0,
-    withUsers: conversations.filter((c) => c.userId).length,
-  };
-
   useEffect(() => {
     // Check authentication
     if (!isAuthenticated()) {
-      router.push("/login");
+      router.push(`/${locale}/login`);
       return;
     }
 
     if (!isManager()) {
-      router.push("/chat");
+      router.push(`/${locale}/chat`);
       return;
     }
 
     fetchConversations();
-  }, [search, skip, router]);
+  }, [filters.search, filters.status, router]);
 
   const fetchConversations = async () => {
     try {
-      setLoading(true);
-      setError(null);
+      setUI(prev => ({ ...prev, loading: true, error: null }));
 
       const params = new URLSearchParams();
-      if (search) params.append("search", search);
+      if (filters.search) params.append("search", filters.search);
       params.append("skip", skip.toString());
       params.append("limit", limit.toString());
 
       const response = await authFetch(`/api/admin/conversations?${params}`);
 
       if (!response.ok) {
-        throw new Error("Failed to fetch conversations");
+        throw new Error(t("conversations.error_fetch") || "Failed to fetch conversations");
       }
 
       const data = await response.json();
-      setConversations(data.conversations || []);
+      setData(prev => ({ ...prev, conversations: data.conversations || [] }));
       setTotal(data.total || 0);
     } catch (err) {
-      setError(err.message);
+      setUI(prev => ({ ...prev, error: err.message }));
       console.error("Fetch conversations error:", err);
     } finally {
-      setLoading(false);
+      setUI(prev => ({ ...prev, loading: false }));
     }
   };
 
   const handleViewConversation = async (conv) => {
     try {
-      setActionLoading(true);
+      setUI(prev => ({ ...prev, actionLoading: true }));
       const response = await authFetch(`/api/admin/conversations/${conv._id}`);
 
       if (!response.ok) {
-        throw new Error("Failed to fetch conversation details");
+        throw new Error(t("conversations.error_fetch_details") || "Failed to fetch conversation details");
       }
 
       const data = await response.json();
-      setSelectedConversation(data);
-      setViewModalOpen(true);
+      viewModal.open(data);
     } catch (err) {
       alert(err.message);
     } finally {
-      setActionLoading(false);
+      setUI(prev => ({ ...prev, actionLoading: false }));
     }
   };
 
-  const handleDeleteConversation = (conv) => {
-    setDeleteConfirm(conv);
+  const handleDeleteConversation = (conversation) => {
+    deleteModal.open(conversation);
   };
 
   const confirmDelete = async () => {
-    if (!deleteConfirm) return;
+    if (!deleteModal.data?._id) return;
 
     try {
-      setActionLoading(true);
-      const response = await authFetch(
-        `/api/admin/conversations/${deleteConfirm._id}`,
-        {
-          method: "DELETE",
-        }
-      );
+      setUI(prev => ({ ...prev, actionLoading: true }));
+      const response = await authFetch(`/api/admin/conversations/${deleteModal.data._id}`, {
+        method: "DELETE",
+      });
 
       if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || "Failed to delete conversation");
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || t("conversations.error_delete") || "Failed to delete conversation");
       }
 
+      deleteModal.close();
       await fetchConversations();
-      setDeleteConfirm(null);
     } catch (err) {
       alert(err.message);
     } finally {
-      setActionLoading(false);
+      setUI(prev => ({ ...prev, actionLoading: false }));
     }
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return "Unknown";
-    return new Date(dateString).toLocaleString();
+    if (!dateString) return t("conversations.unknown") || "Unknown";
+    return new Date(dateString).toLocaleString(locale);
   };
 
-  if (loading && conversations.length === 0) {
+  if (ui.loading && data.conversations.length === 0) {
     return <Loading />;
   }
 
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <div>
-          <h1 style={styles.title}>Conversations</h1>
-          <p style={styles.subtitle}>
-            View and manage all conversations across users
-          </p>
-        </div>
-      </div>
+    <div style={theme.pageLayout.container}>
+      <PageHeader
+        icon={theme.icons.conversations}
+        title={t("conversations.title")}
+        subtitle={t("conversations.subtitle") || "View and manage all conversations across users"}
+      />
 
-      {/* Quick Stats */}
-      <div style={styles.statsGrid}>
-        <div style={styles.statCard}>
-          <div style={styles.statIcon}>💬</div>
-          <div style={styles.statContent}>
-            <div style={styles.statValue}>{total || 0}</div>
-            <div style={styles.statLabel}>Total Conversations</div>
-          </div>
-        </div>
-        <div style={styles.statCard}>
-          <div style={styles.statIcon}>💭</div>
-          <div style={styles.statContent}>
-            <div style={styles.statValue}>{convStats.totalMessages}</div>
-            <div style={styles.statLabel}>Total Messages</div>
-          </div>
-        </div>
-        <div style={styles.statCard}>
-          <div style={styles.statIcon}>📊</div>
-          <div style={styles.statContent}>
-            <div style={styles.statValue}>{convStats.avgMessages}</div>
-            <div style={styles.statLabel}>Avg Messages/Conv</div>
-          </div>
-        </div>
-        <div style={styles.statCard}>
-          <div style={styles.statIcon}>👥</div>
-          <div style={styles.statContent}>
-            <div style={styles.statValue}>{convStats.withUsers}</div>
-            <div style={styles.statLabel}>With Users</div>
-          </div>
-        </div>
-      </div>
+      {ui.error && <ErrorBox message={ui.error} onClose={() => setUI(prev => ({ ...prev, error: null }))} />}
 
-      {error && <ErrorBox message={error} onClose={() => setError(null)} />}
-
-      <div style={styles.filters}>
+      <div style={{ marginBottom: theme.spacing[6] }}>
         <input
           type="text"
-          placeholder="Search conversations..."
-          value={search}
+          placeholder={t("conversations.search_placeholder")}
+          value={filters.search}
           onChange={(e) => {
-            setSearch(e.target.value);
+            setFilters({ ...filters, search: e.target.value });
             setSkip(0);
           }}
-          style={styles.searchInput}
+          style={theme.inputStyles.base}
         />
       </div>
 
-      <div style={styles.tableContainer}>
-        <table style={styles.table}>
-          <thead>
-            <tr style={styles.headerRow}>
-              <th style={styles.th}>Conversation</th>
-              <th style={styles.th}>User</th>
-              <th style={styles.th}>Messages</th>
-              <th style={styles.th}>Last Activity</th>
-              <th style={styles.th}>Created</th>
-              <th style={styles.th}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {conversations.map((conv) => (
-              <tr key={conv._id} style={styles.row}>
-                <td style={styles.td}>{conv.name}</td>
-                <td style={styles.td}>
-                  {conv.userId ? (
-                    <div>
-                      <div style={styles.userName}>{conv.userId.name}</div>
-                      <div style={styles.userEmail}>{conv.userId.email}</div>
-                    </div>
-                  ) : (
-                    <span style={styles.noUser}>No user</span>
-                  )}
-                </td>
-                <td style={styles.td}>{conv.messageCount || 0}</td>
-                <td style={styles.td}>{formatDate(conv.lastMessageAt)}</td>
-                <td style={styles.td}>{formatDate(conv.createdAt)}</td>
-                <td style={styles.td}>
-                  <div style={styles.actions}>
-                    <button
-                      onClick={() => handleViewConversation(conv)}
-                      style={styles.viewButton}
-                      title="View messages"
-                      disabled={actionLoading}
-                    >
-                      👁️
-                    </button>
-                    <button
-                      onClick={() => handleDeleteConversation(conv)}
-                      style={styles.deleteButton}
-                      title="Delete conversation"
-                      disabled={actionLoading}
-                    >
-                      🗑️
-                    </button>
-                  </div>
-                </td>
+      <Card style={{ padding: 0, overflow: 'hidden' }}>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ background: theme.colors.neutral.gray50, borderBottom: `1px solid ${theme.colors.neutral.gray200}` }}>
+                <th style={{ padding: theme.spacing[4], textAlign: 'left', fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600 }}>{t("conversations.table.name")}</th>
+                <th style={{ padding: theme.spacing[4], textAlign: 'left', fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600 }}>{t("conversations.table.user")}</th>
+                <th style={{ padding: theme.spacing[4], textAlign: 'left', fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600 }}>{t("conversations.table.messages")}</th>
+                <th style={{ padding: theme.spacing[4], textAlign: 'left', fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600 }}>{t("conversations.table.last_message")}</th>
+                <th style={{ padding: theme.spacing[4], textAlign: 'left', fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600 }}>{t("conversations.table.created")}</th>
+                <th style={{ padding: theme.spacing[4], textAlign: 'left', fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600 }}>{t("conversations.table.actions")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.conversations.map((conv) => (
+                <tr key={conv._id} style={{ borderBottom: `1px solid ${theme.colors.neutral.gray100}`, transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = theme.colors.neutral.gray50} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                  <td style={{ padding: theme.spacing[4], color: theme.colors.neutral.gray800, fontWeight: theme.fontWeights.medium }}>{conv.name}</td>
+                  <td style={{ padding: theme.spacing[4] }}>
+                    {conv.userId ? (
+                      <div>
+                        <div style={{ fontWeight: theme.fontWeights.medium, color: theme.colors.neutral.gray800 }}>{conv.userId.name}</div>
+                        <div style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500 }}>{conv.userId.email}</div>
+                      </div>
+                    ) : (
+                      <span style={{ color: theme.colors.neutral.gray400, fontStyle: 'italic' }}>{t("conversations.no_user")}</span>
+                    )}
+                  </td>
+                  <td style={{ padding: theme.spacing[4] }}>
+                    <Badge variant="info" icon={theme.icons.messages}>
+                      {conv.messageCount || 0}
+                    </Badge>
+                  </td>
+                  <td style={{ padding: theme.spacing[4], color: theme.colors.neutral.gray600 }}>{formatDate(conv.lastMessageAt)}</td>
+                  <td style={{ padding: theme.spacing[4], color: theme.colors.neutral.gray600 }}>{formatDate(conv.createdAt)}</td>
+                  <td style={{ padding: theme.spacing[4] }}>
+                    <div style={{ display: 'flex', gap: theme.spacing[2] }}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleViewConversation(conv)}
+                        disabled={ui.actionLoading}
+                        title={t("conversations.view_messages")}
+                        style={{ padding: theme.spacing[2] }}
+                      >
+                        👁️
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteConversation(conv)}
+                        disabled={ui.actionLoading}
+                        title={t("conversations.delete_conversation")}
+                        style={{ padding: theme.spacing[2] }}
+                      >
+                        {theme.icons.delete}
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-        {conversations.length === 0 && !loading && (
-          <div style={styles.empty}>
-            <p>No conversations found</p>
+        {data.conversations.length === 0 && !ui.loading && (
+          <div style={{ padding: theme.spacing[8], textAlign: 'center', color: theme.colors.neutral.gray500 }}>
+            <p>{t("conversations.no_conversations")}</p>
           </div>
         )}
-      </div>
+      </Card>
 
-      <div style={styles.pagination}>
-        <button
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: theme.spacing[4], marginTop: theme.spacing[6] }}>
+        <Button
+          variant="secondary"
           onClick={() => setSkip(Math.max(0, skip - limit))}
-          disabled={skip === 0 || loading}
-          style={styles.paginationButton}
+          disabled={skip === 0 || ui.loading}
         >
-          Previous
-        </button>
-        <span style={styles.paginationInfo}>
-          Showing {skip + 1} - {Math.min(skip + limit, total)} of {total}
+          {t("conversations.pagination.previous")}
+        </Button>
+        <span style={{ color: theme.colors.neutral.gray600 }}>
+          {t("conversations.pagination.showing", { start: skip + 1, end: Math.min(skip + limit, total), total })}
         </span>
-        <button
+        <Button
+          variant="secondary"
           onClick={() => setSkip(skip + limit)}
-          disabled={skip + limit >= total || loading}
-          style={styles.paginationButton}
+          disabled={skip + limit >= total || ui.loading}
         >
-          Next
-        </button>
+          {t("conversations.pagination.next")}
+        </Button>
       </div>
 
       {/* View Conversation Modal */}
       <Modal
-        isOpen={viewModalOpen}
+        isOpen={viewModal.isOpen}
         onClose={() => {
-          setViewModalOpen(false);
-          setSelectedConversation(null);
+          viewModal.close();
         }}
-        title={selectedConversation?.name || "Conversation"}
+        title={viewModal.data?.name || "Conversation"}
       >
-        {selectedConversation && (
-          <div style={styles.conversationView}>
-            <div style={styles.conversationMeta}>
+        {viewModal.data && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing[6] }}>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: theme.spacing[4],
+              background: theme.colors.neutral.gray50,
+              padding: theme.spacing[4],
+              borderRadius: '12px'
+            }}>
               <div>
-                <strong>User:</strong>{" "}
-                {selectedConversation.userId?.name || "Unknown"}
+                <strong style={{ display: 'block', fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500, marginBottom: theme.spacing[1] }}>{t("conversations.modal.user")}</strong>
+                <div style={{ fontWeight: theme.fontWeights.medium }}>{viewModal.data.userId?.name || t("conversations.unknown")}</div>
               </div>
               <div>
-                <strong>Email:</strong>{" "}
-                {selectedConversation.userId?.email || "N/A"}
+                <strong style={{ display: 'block', fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500, marginBottom: theme.spacing[1] }}>{t("conversations.modal.email")}</strong>
+                <div style={{ fontWeight: theme.fontWeights.medium }}>{viewModal.data.userId?.email || "N/A"}</div>
               </div>
               <div>
-                <strong>Messages:</strong>{" "}
-                {selectedConversation.messages?.length || 0}
+                <strong style={{ display: 'block', fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500, marginBottom: theme.spacing[1] }}>{t("conversations.modal.messages")}</strong>
+                <div style={{ fontWeight: theme.fontWeights.medium }}>{viewModal.data.messageCount || 0}</div>
               </div>
               <div>
-                <strong>Last Activity:</strong>{" "}
-                {formatDate(selectedConversation.lastMessageAt)}
+                <strong style={{ display: 'block', fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500, marginBottom: theme.spacing[1] }}>{t("conversations.modal.last_activity")}</strong>
+                <div style={{ fontWeight: theme.fontWeights.medium }}>{formatDate(viewModal.data.updatedAt)}</div>
               </div>
             </div>
 
-            <div style={styles.messagesContainer}>
-              {selectedConversation.messages?.map((msg, index) => (
+            <div style={{
+              maxHeight: '400px',
+              overflowY: 'auto',
+              padding: theme.spacing[4],
+              border: `1px solid ${theme.colors.neutral.gray200}`,
+              borderRadius: '12px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: theme.spacing[4]
+            }}>
+              {viewModal.data.messages?.map((msg, index) => (
                 <ChatMessage key={index} message={msg} />
               ))}
-              {(!selectedConversation.messages ||
-                selectedConversation.messages.length === 0) && (
-                <div style={styles.noMessages}>No messages in this conversation</div>
-              )}
+              {(!viewModal.data.messages ||
+                viewModal.data.messages.length === 0) && (
+                  <div style={{ textAlign: 'center', color: theme.colors.neutral.gray500, padding: theme.spacing[4] }}>
+                    {t("conversations.modal.no_messages")}
+                  </div>
+                )}
             </div>
           </div>
         )}
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      {deleteConfirm && (
+      {deleteModal.isOpen && (
         <Modal
-          isOpen={!!deleteConfirm}
-          onClose={() => setDeleteConfirm(null)}
-          title="Confirm Delete"
+          isOpen={deleteModal.isOpen}
+          title={t("conversations.confirm_delete")}
+          onClose={deleteModal.close}
         >
-          <div style={styles.deleteConfirm}>
-            <p style={styles.deleteText}>
-              Are you sure you want to delete the conversation{" "}
-              <strong>{deleteConfirm.name}</strong>?
+          <div style={{ textAlign: 'center' }}>
+            <p style={{ fontSize: theme.fontSizes.lg, marginBottom: theme.spacing[2] }}>
+              {t("conversations.delete_confirm_text", { name: deleteModal.data?.name })}
             </p>
-            <p style={styles.deleteWarning}>
-              This action cannot be undone and will delete all messages in this
-              conversation.
+            <p style={{ color: theme.colors.error.main, marginBottom: theme.spacing[6] }}>
+              {t("conversations.delete_warning")}
             </p>
-            <div style={styles.deleteActions}>
-              <button
-                onClick={() => setDeleteConfirm(null)}
-                style={styles.cancelButton}
-                disabled={actionLoading}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: theme.spacing[4] }}>
+              <Button
+                variant="ghost"
+                onClick={deleteModal.close}
+                disabled={ui.actionLoading}
               >
-                Cancel
-              </button>
-              <button
+                {t("conversations.cancel")}
+              </Button>
+              <Button
+                variant="danger"
                 onClick={confirmDelete}
-                style={styles.deleteButtonFull}
-                disabled={actionLoading}
+                loading={ui.actionLoading}
+                icon={theme.icons.delete}
               >
-                {actionLoading ? "Deleting..." : "Delete"}
-              </button>
+                {t("conversations.delete")}
+              </Button>
             </div>
           </div>
         </Modal>
@@ -359,229 +359,3 @@ export default function ConversationsPage() {
   );
 }
 
-const styles = {
-  container: {
-    padding: "2rem",
-    maxWidth: "1400px",
-    margin: "0 auto",
-  },
-  header: {
-    marginBottom: "2rem",
-  },
-  title: {
-    fontSize: "2rem",
-    fontWeight: "700",
-    color: "#1a202c",
-    marginBottom: "0.5rem",
-  },
-  subtitle: {
-    fontSize: "1rem",
-    color: "#718096",
-  },
-  statsGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-    gap: "1rem",
-    marginBottom: "2rem",
-  },
-  statCard: {
-    backgroundColor: "#ffffff",
-    padding: "1.25rem",
-    borderRadius: "10px",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-    display: "flex",
-    alignItems: "center",
-    gap: "1rem",
-    border: "2px solid #e2e8f0",
-  },
-  statIcon: {
-    fontSize: "2rem",
-    lineHeight: 1,
-  },
-  statContent: {
-    flex: 1,
-  },
-  statValue: {
-    fontSize: "1.75rem",
-    fontWeight: "700",
-    color: "#1a202c",
-    lineHeight: 1,
-    marginBottom: "0.25rem",
-  },
-  statLabel: {
-    fontSize: "0.875rem",
-    color: "#718096",
-    fontWeight: "600",
-  },
-  filters: {
-    marginBottom: "1.5rem",
-  },
-  searchInput: {
-    width: "100%",
-    maxWidth: "500px",
-    padding: "0.75rem",
-    fontSize: "1rem",
-    border: "2px solid #e2e8f0",
-    borderRadius: "8px",
-    outline: "none",
-  },
-  tableContainer: {
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-    overflow: "auto",
-    marginBottom: "1.5rem",
-  },
-  table: {
-    width: "100%",
-    borderCollapse: "collapse",
-  },
-  headerRow: {
-    backgroundColor: "#f7fafc",
-  },
-  th: {
-    padding: "1rem",
-    textAlign: "left",
-    fontSize: "0.875rem",
-    fontWeight: "600",
-    color: "#4a5568",
-    textTransform: "uppercase",
-    letterSpacing: "0.05em",
-    borderBottom: "2px solid #e2e8f0",
-  },
-  row: {
-    borderBottom: "1px solid #e2e8f0",
-  },
-  td: {
-    padding: "1rem",
-    fontSize: "0.95rem",
-    color: "#1a202c",
-  },
-  userName: {
-    fontWeight: "600",
-    fontSize: "0.95rem",
-  },
-  userEmail: {
-    fontSize: "0.875rem",
-    color: "#718096",
-  },
-  noUser: {
-    color: "#a0aec0",
-    fontStyle: "italic",
-  },
-  actions: {
-    display: "flex",
-    gap: "0.5rem",
-  },
-  viewButton: {
-    padding: "0.25rem",
-    backgroundColor: "transparent",
-    border: "none",
-    cursor: "pointer",
-    fontSize: "1rem",
-    opacity: 0.6,
-    transition: "opacity 0.2s",
-  },
-  deleteButton: {
-    padding: "0.25rem",
-    backgroundColor: "transparent",
-    border: "none",
-    cursor: "pointer",
-    fontSize: "1rem",
-    opacity: 0.6,
-    transition: "opacity 0.2s",
-  },
-  empty: {
-    padding: "3rem",
-    textAlign: "center",
-    color: "#718096",
-  },
-  pagination: {
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: "1rem",
-  },
-  paginationButton: {
-    padding: "0.5rem 1rem",
-    fontSize: "0.95rem",
-    fontWeight: "600",
-    color: "#667eea",
-    backgroundColor: "#ffffff",
-    border: "2px solid #667eea",
-    borderRadius: "6px",
-    cursor: "pointer",
-    transition: "all 0.2s",
-  },
-  paginationInfo: {
-    fontSize: "0.95rem",
-    color: "#4a5568",
-  },
-  conversationView: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "1.5rem",
-  },
-  conversationMeta: {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: "0.75rem",
-    padding: "1rem",
-    backgroundColor: "#f7fafc",
-    borderRadius: "8px",
-    fontSize: "0.95rem",
-    color: "#1a202c",
-  },
-  messagesContainer: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "1rem",
-    maxHeight: "500px",
-    overflowY: "auto",
-  },
-  noMessages: {
-    padding: "2rem",
-    textAlign: "center",
-    color: "#718096",
-  },
-  deleteConfirm: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "1rem",
-  },
-  deleteText: {
-    fontSize: "1rem",
-    color: "#1a202c",
-  },
-  deleteWarning: {
-    fontSize: "0.95rem",
-    color: "#e53e3e",
-    fontWeight: "600",
-  },
-  deleteActions: {
-    display: "flex",
-    gap: "1rem",
-    justifyContent: "flex-end",
-    marginTop: "1rem",
-  },
-  cancelButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#4a5568",
-    backgroundColor: "#e2e8f0",
-    border: "none",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-  deleteButtonFull: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#ffffff",
-    backgroundColor: "#e53e3e",
-    border: "none",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-};

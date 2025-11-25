@@ -16,7 +16,6 @@ const CompanySchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      index: true,
     },
     description: {
       type: String,
@@ -69,7 +68,6 @@ const CompanySchema = new mongoose.Schema(
     billing: {
       stripeCustomerId: {
         type: String,
-        index: true,
       },
       stripeSubscriptionId: {
         type: String,

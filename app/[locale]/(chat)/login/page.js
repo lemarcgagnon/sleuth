@@ -8,7 +8,7 @@ export default function LoginPage() {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations('auth.login');
-  const tCommon = useTranslations();
+  const tCommon = useTranslations('common');
   const tErrors = useTranslations('errors');
 
   const [formData, setFormData] = useState({

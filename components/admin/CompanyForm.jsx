@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 
 export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
+    const t = useTranslations("dashboard");
     const [formData, setFormData] = useState({
         name: "",
         plan: "free",
@@ -21,10 +23,12 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
                 name: company.name || "",
                 plan: company.plan || "free",
                 status: company.status || "active",
-                maxUsers: company.maxUsers || 5,
-                maxDepartments: company.maxDepartments || 2,
-                billingEmail: company.billingEmail || "",
-                subscriptionStatus: company.subscriptionStatus || "active",
+                // Support both nested (settings.maxUsers) and flat (maxUsers) structures
+                maxUsers: company.settings?.maxUsers || company.maxUsers || 5,
+                maxDepartments: company.settings?.maxDepartments || company.maxDepartments || 2,
+                // Support both nested (billing.billingEmail) and flat (billingEmail) structures
+                billingEmail: company.billing?.billingEmail || company.billingEmail || "",
+                subscriptionStatus: company.billing?.subscriptionStatus || company.subscriptionStatus || "active",
             });
         }
     }, [company]);
@@ -43,12 +47,12 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
 
     const validate = () => {
         const newErrors = {};
-        if (!formData.name.trim()) newErrors.name = "Company name is required";
-        if (!formData.billingEmail.trim()) newErrors.billingEmail = "Billing email is required";
-        else if (!/\S+@\S+\.\S+/.test(formData.billingEmail)) newErrors.billingEmail = "Invalid email format";
+        if (!formData.name.trim()) newErrors.name = t("companies.form.name_required");
+        if (!formData.billingEmail.trim()) newErrors.billingEmail = t("companies.form.billing_email_required");
+        else if (!/\S+@\S+\.\S+/.test(formData.billingEmail)) newErrors.billingEmail = t("companies.form.billing_email_invalid");
 
-        if (formData.maxUsers < 1) newErrors.maxUsers = "Must have at least 1 user";
-        if (formData.maxDepartments < 1) newErrors.maxDepartments = "Must have at least 1 department";
+        if (formData.maxUsers < 1) newErrors.maxUsers = t("companies.form.max_users_error");
+        if (formData.maxDepartments < 1) newErrors.maxDepartments = t("companies.form.max_departments_error");
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -64,10 +68,10 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
     return (
         <form onSubmit={handleSubmit} style={styles.form}>
             <div style={styles.section}>
-                <h3 style={styles.sectionTitle}>Basic Information</h3>
+                <h3 style={styles.sectionTitle}>{t("companies.form.basic_info")}</h3>
 
                 <div style={styles.formGroup}>
-                    <label style={styles.label}>Company Name *</label>
+                    <label style={styles.label}>{t("companies.form.name_label")}</label>
                     <input
                         type="text"
                         name="name"
@@ -77,7 +81,7 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
                             ...styles.input,
                             ...(errors.name ? styles.inputError : {}),
                         }}
-                        placeholder="e.g. Acme Corp"
+                        placeholder={t("companies.form.name_placeholder")}
                         disabled={loading}
                     />
                     {errors.name && <span style={styles.errorText}>{errors.name}</span>}
@@ -85,7 +89,7 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
 
                 <div style={styles.row}>
                     <div style={styles.formGroup}>
-                        <label style={styles.label}>Plan</label>
+                        <label style={styles.label}>{t("companies.form.plan_label")}</label>
                         <select
                             name="plan"
                             value={formData.plan}
@@ -93,15 +97,15 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
                             style={styles.select}
                             disabled={loading}
                         >
-                            <option value="free">Free</option>
-                            <option value="starter">Starter</option>
-                            <option value="pro">Pro</option>
-                            <option value="enterprise">Enterprise</option>
+                            <option value="free">{t("companies.form.plan_free")}</option>
+                            <option value="starter">{t("companies.form.plan_starter")}</option>
+                            <option value="pro">{t("companies.form.plan_pro")}</option>
+                            <option value="enterprise">{t("companies.form.plan_enterprise")}</option>
                         </select>
                     </div>
 
                     <div style={styles.formGroup}>
-                        <label style={styles.label}>Status</label>
+                        <label style={styles.label}>{t("companies.form.status_label")}</label>
                         <select
                             name="status"
                             value={formData.status}
@@ -109,20 +113,20 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
                             style={styles.select}
                             disabled={loading}
                         >
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
-                            <option value="suspended">Suspended</option>
+                            <option value="active">{t("companies.form.status_active")}</option>
+                            <option value="inactive">{t("companies.form.status_inactive")}</option>
+                            <option value="suspended">{t("companies.form.status_suspended")}</option>
                         </select>
                     </div>
                 </div>
             </div>
 
             <div style={styles.section}>
-                <h3 style={styles.sectionTitle}>Limits & Quotas</h3>
+                <h3 style={styles.sectionTitle}>{t("companies.form.limits_quotas")}</h3>
 
                 <div style={styles.row}>
                     <div style={styles.formGroup}>
-                        <label style={styles.label}>Max Users</label>
+                        <label style={styles.label}>{t("companies.form.max_users_label")}</label>
                         <input
                             type="number"
                             name="maxUsers"
@@ -136,7 +140,7 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
                     </div>
 
                     <div style={styles.formGroup}>
-                        <label style={styles.label}>Max Departments</label>
+                        <label style={styles.label}>{t("companies.form.max_departments_label")}</label>
                         <input
                             type="number"
                             name="maxDepartments"
@@ -152,10 +156,10 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
             </div>
 
             <div style={styles.section}>
-                <h3 style={styles.sectionTitle}>Billing Details</h3>
+                <h3 style={styles.sectionTitle}>{t("companies.form.billing_details")}</h3>
 
                 <div style={styles.formGroup}>
-                    <label style={styles.label}>Billing Email *</label>
+                    <label style={styles.label}>{t("companies.form.billing_email_label")}</label>
                     <input
                         type="email"
                         name="billingEmail"
@@ -165,14 +169,14 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
                             ...styles.input,
                             ...(errors.billingEmail ? styles.inputError : {}),
                         }}
-                        placeholder="billing@company.com"
+                        placeholder={t("companies.form.billing_email_placeholder")}
                         disabled={loading}
                     />
                     {errors.billingEmail && <span style={styles.errorText}>{errors.billingEmail}</span>}
                 </div>
 
                 <div style={styles.formGroup}>
-                    <label style={styles.label}>Subscription Status</label>
+                    <label style={styles.label}>{t("companies.form.subscription_status_label")}</label>
                     <select
                         name="subscriptionStatus"
                         value={formData.subscriptionStatus}
@@ -180,10 +184,10 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
                         style={styles.select}
                         disabled={loading}
                     >
-                        <option value="active">Active</option>
-                        <option value="past_due">Past Due</option>
-                        <option value="canceled">Canceled</option>
-                        <option value="trialing">Trialing</option>
+                        <option value="active">{t("companies.form.subscription_active")}</option>
+                        <option value="past_due">{t("companies.form.subscription_past_due")}</option>
+                        <option value="canceled">{t("companies.form.subscription_canceled")}</option>
+                        <option value="trialing">{t("companies.form.subscription_trialing")}</option>
                     </select>
                 </div>
             </div>
@@ -195,7 +199,7 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
                     style={styles.cancelButton}
                     disabled={loading}
                 >
-                    Cancel
+                    {t("companies.form.cancel")}
                 </button>
                 <button
                     type="button"
@@ -203,7 +207,7 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
                     style={styles.closeButton}
                     disabled={loading}
                 >
-                    Close
+                    {t("companies.form.close")}
                 </button>
                 <button
                     type="submit"
@@ -213,7 +217,7 @@ export default function CompanyForm({ company, onSubmit, onCancel, loading }) {
                     }}
                     disabled={loading}
                 >
-                    {loading ? "Saving..." : company ? "Update Company" : "Create Company"}
+                    {loading ? t("companies.form.saving") : company ? t("companies.form.update_company") : t("companies.form.create_company")}
                 </button>
             </div>
         </form>

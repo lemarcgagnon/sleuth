@@ -1,34 +1,61 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, use } from "react";
 import { useRouter, useParams } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import { authFetch, isAuthenticated, isManager } from "@/lib/client/auth";
 import Loading from "@/components/common/Loading";
 import ErrorBox from "@/components/common/ErrorBox";
 import Modal from "@/components/common/Modal";
+import PageHeader from "@/components/common/PageHeader";
+import Card from "@/components/common/Card";
+import Button from "@/components/common/Button";
+import Badge from "@/components/common/Badge";
+import { useModalState } from "@/hooks/useModalState";
+import { theme } from "@/styles/theme";
 
-export default function DepartmentDetailPage() {
+export default function DepartmentDetailPage({ params }) {
+  const unwrappedParams = use(params);
+  const departmentId = unwrappedParams.id;
   const router = useRouter();
-  const params = useParams();
-  const departmentId = params.id;
+  const locale = useLocale();
+  const t = useTranslations('dashboard');
 
-  const [department, setDepartment] = useState(null);
-  const [members, setMembers] = useState([]);
-  const [availableUsers, setAvailableUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [selectedUsers, setSelectedUsers] = useState([]);
-  const [actionLoading, setActionLoading] = useState(false);
+  // UI State
+  const [ui, setUI] = useState({
+    loading: true,
+    error: null,
+    editMode: false,
+    actionLoading: false
+  });
+
+  // Data State
+  const [data, setData] = useState({
+    department: null,
+    members: [],
+    availableUsers: []
+  });
+
+  // Selection State
+  const [selection, setSelection] = useState({
+    selectedUsers: []
+  });
+
+  // Modals
+  const addModal = useModalState();
+  const deleteModal = useModalState();
+
+  // Form Data (keep separate - complex)
+  const [formData, setFormData] = useState({});
 
   useEffect(() => {
     if (!isAuthenticated()) {
-      router.push("/login");
+      router.push(`/${locale}/login`);
       return;
     }
 
     if (!isManager()) {
-      router.push("/chat");
+      router.push(`/${locale}/chat`);
       return;
     }
 
@@ -39,7 +66,7 @@ export default function DepartmentDetailPage() {
 
   const fetchDepartmentDetails = async () => {
     try {
-      setLoading(true);
+      setUI(prev => ({ ...prev, loading: true }));
       const response = await authFetch(`/api/departments/${departmentId}`);
 
       if (!response.ok) {
@@ -47,12 +74,12 @@ export default function DepartmentDetailPage() {
       }
 
       const data = await response.json();
-      setDepartment(data);
+      setData(prev => ({ ...prev, department: data }));
     } catch (err) {
       console.error("Error fetching department:", err);
-      setError(err.message);
+      setUI(prev => ({ ...prev, error: err.message }));
     } finally {
-      setLoading(false);
+      setUI(prev => ({ ...prev, loading: false }));
     }
   };
 
@@ -64,7 +91,7 @@ export default function DepartmentDetailPage() {
 
       if (response.ok) {
         const data = await response.json();
-        setMembers(data);
+        setData(prev => ({ ...prev, members: data }));
       }
     } catch (err) {
       console.error("Error fetching members:", err);
@@ -81,7 +108,7 @@ export default function DepartmentDetailPage() {
         const available = data.filter(
           (user) => !user.departmentId || user.departmentId !== departmentId
         );
-        setAvailableUsers(available);
+        setData(prev => ({ ...prev, availableUsers: available }));
       }
     } catch (err) {
       console.error("Error fetching available users:", err);
@@ -89,15 +116,15 @@ export default function DepartmentDetailPage() {
   };
 
   const handleAddUsers = async () => {
-    if (selectedUsers.length === 0) {
+    if (selection.selectedUsers.length === 0) {
       alert("Please select at least one user");
       return;
     }
 
-    setActionLoading(true);
+    setUI(prev => ({ ...prev, actionLoading: true }));
 
     try {
-      const promises = selectedUsers.map((userId) =>
+      const promises = selection.selectedUsers.map((userId) =>
         authFetch(`/api/users/${userId}`, {
           method: "PUT",
           body: JSON.stringify({ departmentId }),
@@ -114,21 +141,21 @@ export default function DepartmentDetailPage() {
       await fetchMembers();
       await fetchAvailableUsers();
       await fetchDepartmentDetails();
-      setShowAddModal(false);
-      setSelectedUsers([]);
+      addModal.close();
+      setSelection(prev => ({ ...prev, selectedUsers: [] }));
     } catch (err) {
       alert(err.message);
     } finally {
-      setActionLoading(false);
+      setUI(prev => ({ ...prev, actionLoading: false }));
     }
   };
 
   const handleRemoveUser = async (userId) => {
-    if (!confirm("Remove this user from the department?")) {
+    if (!confirm(t("departments.confirm_remove_user"))) {
       return;
     }
 
-    setActionLoading(true);
+    setUI(prev => ({ ...prev, actionLoading: true }));
 
     try {
       const response = await authFetch(`/api/users/${userId}`, {
@@ -146,194 +173,222 @@ export default function DepartmentDetailPage() {
     } catch (err) {
       alert(err.message);
     } finally {
-      setActionLoading(false);
+      setUI(prev => ({ ...prev, actionLoading: false }));
     }
   };
 
   const toggleUserSelection = (userId) => {
-    setSelectedUsers((prev) =>
+    setSelection((prev) =>
       prev.includes(userId)
         ? prev.filter((id) => id !== userId)
         : [...prev, userId]
     );
   };
 
-  if (loading) {
+  if (ui.loading) {
     return <Loading />;
   }
 
-  if (error) {
-    return <ErrorBox message={error} />;
+  if (ui.error) {
+    return <ErrorBox message={ui.error} />;
   }
 
-  if (!department) {
+  if (!data.department) {
     return <ErrorBox message="Department not found" />;
   }
 
-  const budgetUtilization = department.budget?.allocated > 0
-    ? ((department.budget.spent || 0) / department.budget.allocated) * 100
+  const budgetUtilization = data.department.budget?.allocated > 0
+    ? ((data.department.budget.spent || 0) / data.department.budget.allocated) * 100
     : 0;
 
   return (
-    <div style={styles.container}>
-      <button onClick={() => router.back()} style={styles.backButton}>
-        ← Back to Departments
-      </button>
-
-      <div style={styles.header}>
-        <div>
-          <h1 style={styles.title}>{department.name}</h1>
-          {department.description && (
-            <p style={styles.description}>{department.description}</p>
-          )}
-        </div>
-        <button onClick={() => setShowAddModal(true)} style={styles.addButton}>
-          + Add Members
-        </button>
+    <div style={theme.pageLayout.container}>
+      <div style={{ marginBottom: theme.spacing.md }}>
+        <Button
+          variant="ghost"
+          onClick={() => router.back()}
+          style={{ paddingLeft: 0 }}
+        >
+          {t("departments.back_to_list")}
+        </Button>
       </div>
 
-      <div style={styles.grid}>
+      <PageHeader
+        icon={theme.icons.departments}
+        title={data.department.name}
+        subtitle={data.department.description}
+        action={
+          <Button
+            variant="primary"
+            onClick={() => addModal.open()}
+            icon={theme.icons.add}
+          >
+            {t("departments.add_members")}
+          </Button>
+        }
+      />
+
+      <div style={theme.gridLayouts.dashboard}>
         {/* Department Info Card */}
-        <div style={styles.card}>
-          <h2 style={styles.cardTitle}>Department Information</h2>
-          <div style={styles.infoSection}>
-            <div style={styles.infoRow}>
-              <span style={styles.label}>Status:</span>
-              <span
-                style={{
-                  ...styles.badge,
-                  ...(department.status === "active"
-                    ? styles.badgeActive
-                    : styles.badgeInactive),
-                }}
+        <Card title={t("departments.details.title")}>
+          <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing.md }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: theme.spacing.sm, borderBottom: `1px solid ${theme.colors.border}` }}>
+              <span style={{ color: theme.colors.text.secondary, fontSize: theme.fontSizes.sm, fontWeight: 600 }}>{t("departments.details.status")}</span>
+              <Badge
+                variant={data.department.status === "active" ? "success" : "warning"}
               >
-                {department.status}
-              </span>
+                {data.department.status}
+              </Badge>
             </div>
 
-            {department.managerId && (
-              <div style={styles.infoRow}>
-                <span style={styles.label}>Manager:</span>
-                <span style={styles.value}>{department.managerId.name}</span>
+            {data.department.managerId && (
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: theme.spacing.sm, borderBottom: `1px solid ${theme.colors.border}` }}>
+                <span style={{ color: theme.colors.text.secondary, fontSize: theme.fontSizes.sm, fontWeight: 600 }}>{t("departments.details.manager")}</span>
+                <span style={{ color: theme.colors.text.primary, fontWeight: 500 }}>{data.department.managerId.name}</span>
               </div>
             )}
 
-            {department.parentId && (
-              <div style={styles.infoRow}>
-                <span style={styles.label}>Parent Department:</span>
-                <span style={styles.value}>{department.parentId.name}</span>
+            {data.department.parentId && (
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: theme.spacing.sm, borderBottom: `1px solid ${theme.colors.border}` }}>
+                <span style={{ color: theme.colors.text.secondary, fontSize: theme.fontSizes.sm, fontWeight: 600 }}>{t("departments.details.parent_department")}</span>
+                <span style={{ color: theme.colors.text.primary, fontWeight: 500 }}>{data.department.parentId.name}</span>
               </div>
             )}
 
-            <div style={styles.infoRow}>
-              <span style={styles.label}>Total Members:</span>
-              <span style={styles.value}>{members.length}</span>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ color: theme.colors.text.secondary, fontSize: theme.fontSizes.sm, fontWeight: 600 }}>{t("departments.details.total_members")}</span>
+              <span style={{ color: theme.colors.text.primary, fontWeight: 700, fontSize: theme.fontSizes.lg }}>{data.members.length}</span>
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Budget Card */}
-        {department.budget && department.budget.allocated > 0 && (
-          <div style={styles.card}>
-            <h2 style={styles.cardTitle}>Budget</h2>
-            <div style={styles.infoSection}>
-              <div style={styles.budgetAmount}>
-                <span style={styles.budgetValue}>
-                  {department.budget.currency}{" "}
-                  {department.budget.spent?.toLocaleString() || 0}
+        {data.department.budget && data.department.budget.allocated > 0 && (
+          <Card title={t("departments.details.budget")}>
+            <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing.md }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: theme.spacing.xs }}>
+                <span style={{ fontSize: "2rem", fontWeight: 700, color: theme.colors.text.primary }}>
+                  {data.department.budget.currency}{" "}
+                  {data.department.budget.spent?.toLocaleString() || 0}
                 </span>
-                <span style={styles.budgetTotal}>
-                  / {department.budget.allocated.toLocaleString()}
+                <span style={{ color: theme.colors.text.secondary, fontSize: theme.fontSizes.sm }}>
+                  / {data.department.budget.allocated.toLocaleString()}
                 </span>
               </div>
 
-              <div style={styles.budgetBar}>
+              <div style={{
+                width: "100%",
+                height: "8px",
+                backgroundColor: theme.colors.background,
+                borderRadius: theme.borderRadius.full,
+                overflow: "hidden"
+              }}>
                 <div
                   style={{
-                    ...styles.budgetProgress,
+                    height: "100%",
                     width: `${Math.min(budgetUtilization, 100)}%`,
                     backgroundColor:
                       budgetUtilization > 100
-                        ? "#f56565"
+                        ? theme.colors.danger
                         : budgetUtilization > 80
-                        ? "#ed8936"
-                        : "#48bb78",
+                          ? theme.colors.warning
+                          : theme.colors.success,
+                    transition: "width 0.3s ease"
                   }}
                 />
               </div>
 
-              <div style={styles.budgetDetails}>
-                <span style={styles.budgetLabel}>
-                  {Math.round(budgetUtilization)}% utilized
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: theme.fontSizes.sm, color: theme.colors.text.secondary }}>
+                <span>
+                  {Math.round(budgetUtilization)}% {t("departments.used")}
                 </span>
-                <span style={styles.budgetLabel}>
-                  {department.budget.period}
+                <span>
+                  {data.department.budget.period}
                 </span>
               </div>
 
-              <div style={styles.infoRow}>
-                <span style={styles.label}>Remaining:</span>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: theme.spacing.sm, borderTop: `1px solid ${theme.colors.border}` }}>
+                <span style={{ color: theme.colors.text.secondary, fontWeight: 600 }}>{t("departments.details.remaining")}</span>
                 <span
                   style={{
-                    ...styles.value,
-                    color: budgetUtilization > 100 ? "#e53e3e" : "#48bb78",
-                    fontWeight: "600",
+                    color: budgetUtilization > 100 ? theme.colors.danger : theme.colors.success,
+                    fontWeight: 700,
+                    fontSize: theme.fontSizes.lg
                   }}
                 >
-                  {department.budget.currency}{" "}
+                  {data.department.budget.currency}{" "}
                   {(
-                    department.budget.allocated - (department.budget.spent || 0)
+                    data.department.budget.allocated - (data.department.budget.spent || 0)
                   ).toLocaleString()}
                 </span>
               </div>
             </div>
-          </div>
+          </Card>
         )}
       </div>
 
       {/* Members List */}
-      <div style={styles.membersSection}>
-        <h2 style={styles.sectionTitle}>Department Members</h2>
+      <div style={{ marginTop: theme.spacing.xl }}>
+        <h2 style={{
+          fontSize: theme.fontSizes.xl,
+          fontWeight: 700,
+          color: theme.colors.text.primary,
+          marginBottom: theme.spacing.lg
+        }}>
+          {t("departments.details.members_title")}
+        </h2>
 
-        {members.length === 0 ? (
-          <div style={styles.emptyState}>
-            <p>No members in this department yet</p>
-            <button onClick={() => setShowAddModal(true)} style={styles.addButton}>
-              Add Members
-            </button>
+        {data.members.length === 0 ? (
+          <div style={{
+            textAlign: "center",
+            padding: theme.spacing.xl,
+            backgroundColor: theme.colors.surface,
+            borderRadius: theme.borderRadius.lg,
+            border: `1px dashed ${theme.colors.border}`
+          }}>
+            <p style={{ color: theme.colors.text.secondary, marginBottom: theme.spacing.md }}>{t("departments.details.no_members")}</p>
+            <Button variant="primary" onClick={() => addModal.open()}>
+              {t("departments.add_members")}
+            </Button>
           </div>
         ) : (
-          <div style={styles.membersGrid}>
-            {members.map((member) => (
-              <div key={member._id} style={styles.memberCard}>
-                <div style={styles.memberInfo}>
-                  <h3 style={styles.memberName}>{member.name}</h3>
-                  <p style={styles.memberEmail}>{member.email}</p>
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+            gap: theme.spacing.md
+          }}>
+            {data.members.map((member) => (
+              <div key={member._id} style={{
+                backgroundColor: theme.colors.surface,
+                padding: theme.spacing.md,
+                borderRadius: theme.borderRadius.lg,
+                boxShadow: theme.shadows.sm,
+                border: `1px solid ${theme.colors.border}`,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                  <h3 style={{ fontSize: theme.fontSizes.md, fontWeight: 600, color: theme.colors.text.primary }}>{member.name}</h3>
+                  <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.text.secondary }}>{member.email}</p>
                   {member.jobTitle && (
-                    <p style={styles.memberTitle}>{member.jobTitle}</p>
+                    <p style={{ fontSize: theme.fontSizes.xs, color: theme.colors.text.tertiary, textTransform: "uppercase", letterSpacing: "0.05em" }}>{member.jobTitle}</p>
                   )}
-                  <span
-                    style={{
-                      ...styles.roleBadge,
-                      backgroundColor:
-                        member.role === "admin"
-                          ? "#667eea"
-                          : member.role === "manager"
-                          ? "#48bb78"
-                          : "#a0aec0",
-                    }}
-                  >
-                    {member.role}
-                  </span>
+                  <div style={{ marginTop: theme.spacing.xs }}>
+                    <Badge variant={member.role === "admin" ? "danger" : member.role === "manager" ? "warning" : "info"}>
+                      {member.role}
+                    </Badge>
+                  </div>
                 </div>
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => handleRemoveUser(member._id)}
-                  style={styles.removeButton}
-                  disabled={actionLoading}
+                  disabled={ui.actionLoading}
                   title="Remove from department"
+                  style={{ color: theme.colors.text.tertiary }}
                 >
                   ×
-                </button>
+                </Button>
               </div>
             ))}
           </div>
@@ -341,357 +396,90 @@ export default function DepartmentDetailPage() {
       </div>
 
       {/* Add Members Modal */}
-      {showAddModal && (
+      {addModal.isOpen && (
         <Modal
-          title="Add Members to Department"
+          title={t("departments.add_members")}
           onClose={() => {
-            setShowAddModal(false);
-            setSelectedUsers([]);
+            addModal.close();
+            setSelection(prev => ({ ...prev, selectedUsers: [] }));
           }}
         >
-          <div style={styles.modalContent}>
-            {availableUsers.length === 0 ? (
-              <p style={styles.noUsers}>No available users to add</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing.md }}>
+            {data.availableUsers.length === 0 ? (
+              <p style={{ color: theme.colors.text.secondary, textAlign: "center", padding: theme.spacing.lg }}>
+                {t("departments.details.no_available_users")}
+              </p>
             ) : (
               <>
-                <p style={styles.modalDescription}>
-                  Select users to add to this department:
+                <p style={{ color: theme.colors.text.secondary }}>
+                  {t("departments.select_users")}
                 </p>
-                <div style={styles.userList}>
-                  {availableUsers.map((user) => (
-                    <label key={user._id} style={styles.userItem}>
+                <div style={{
+                  maxHeight: "300px",
+                  overflowY: "auto",
+                  border: `1px solid ${theme.colors.border}`,
+                  borderRadius: theme.borderRadius.md
+                }}>
+                  {data.availableUsers.map((user) => (
+                    <label key={user._id} style={{
+                      display: "flex",
+                      alignItems: "center",
+                      padding: theme.spacing.md,
+                      borderBottom: `1px solid ${theme.colors.border}`,
+                      cursor: "pointer",
+                      backgroundColor: selection.selectedUsers.includes(user._id) ? theme.colors.background : "transparent"
+                    }}>
                       <input
                         type="checkbox"
-                        checked={selectedUsers.includes(user._id)}
-                        onChange={() => toggleUserSelection(user._id)}
-                        style={styles.checkbox}
+                        checked={selection.selectedUsers.includes(user._id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelection(prev => ({ ...prev, selectedUsers: [...prev.selectedUsers, user._id] }));
+                          } else {
+                            setSelection(prev => ({ ...prev, selectedUsers: prev.selectedUsers.filter(id => id !== user._id) }));
+                          }
+                        }}
+                        style={{ marginRight: theme.spacing.md, width: "18px", height: "18px" }}
                       />
-                      <div style={styles.userDetails}>
-                        <span style={styles.userName}>{user.name}</span>
-                        <span style={styles.userEmail}>{user.email}</span>
+                      <div>
+                        <div style={{ fontWeight: 600, color: theme.colors.text.primary }}>{user.name}</div>
+                        <div style={{ fontSize: theme.fontSizes.sm, color: theme.colors.text.secondary }}>{user.email}</div>
                         {user.jobTitle && (
-                          <span style={styles.userJobTitle}>{user.jobTitle}</span>
+                          <div style={{ fontSize: theme.fontSizes.xs, color: theme.colors.text.tertiary }}>{user.jobTitle}</div>
                         )}
                       </div>
                     </label>
                   ))}
                 </div>
 
-                <div style={styles.modalActions}>
-                  <button
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: theme.spacing.sm, marginTop: theme.spacing.sm }}>
+                  <Button
+                    variant="ghost"
                     onClick={() => {
-                      setShowAddModal(false);
-                      setSelectedUsers([]);
+                      addModal.close();
+                      setSelection(prev => ({ ...prev, selectedUsers: [] }));
                     }}
-                    style={styles.cancelButton}
-                    disabled={actionLoading}
+                    disabled={ui.actionLoading}
                   >
-                    Cancel
-                  </button>
-                  <button
+                    {t("departments.cancel")}
+                  </Button>
+                  <Button
+                    variant="primary"
                     onClick={handleAddUsers}
-                    style={styles.submitButton}
-                    disabled={actionLoading || selectedUsers.length === 0}
+                    disabled={ui.actionLoading || selection.selectedUsers.length === 0}
+                    loading={ui.actionLoading}
                   >
-                    {actionLoading
-                      ? "Adding..."
-                      : `Add ${selectedUsers.length} User${
-                          selectedUsers.length !== 1 ? "s" : ""
-                        }`}
-                  </button>
+                    {ui.actionLoading
+                      ? t("departments.adding")
+                      : t("departments.add_count", { count: selection.selectedUsers.length })}
+                  </Button>
                 </div>
               </>
             )}
+
           </div>
         </Modal>
       )}
     </div>
   );
 }
-
-const styles = {
-  container: {
-    maxWidth: "1200px",
-    margin: "0 auto",
-    padding: "2rem",
-  },
-  backButton: {
-    padding: "0.5rem 1rem",
-    fontSize: "0.9rem",
-    color: "#667eea",
-    backgroundColor: "transparent",
-    border: "1px solid #667eea",
-    borderRadius: "6px",
-    cursor: "pointer",
-    marginBottom: "1.5rem",
-    transition: "all 0.2s",
-  },
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: "2rem",
-  },
-  title: {
-    fontSize: "2rem",
-    fontWeight: "700",
-    color: "#1a202c",
-    margin: 0,
-  },
-  description: {
-    fontSize: "1rem",
-    color: "#718096",
-    marginTop: "0.5rem",
-  },
-  addButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#ffffff",
-    backgroundColor: "#667eea",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-    transition: "background-color 0.2s",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-    gap: "1.5rem",
-    marginBottom: "2rem",
-  },
-  card: {
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    padding: "1.5rem",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-  },
-  cardTitle: {
-    fontSize: "1.25rem",
-    fontWeight: "600",
-    color: "#1a202c",
-    marginBottom: "1rem",
-  },
-  infoSection: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.75rem",
-  },
-  infoRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  label: {
-    fontSize: "0.875rem",
-    color: "#718096",
-    fontWeight: "600",
-  },
-  value: {
-    fontSize: "0.875rem",
-    color: "#1a202c",
-  },
-  badge: {
-    padding: "0.25rem 0.75rem",
-    borderRadius: "12px",
-    fontSize: "0.75rem",
-    fontWeight: "600",
-    textTransform: "uppercase",
-  },
-  badgeActive: {
-    backgroundColor: "#c6f6d5",
-    color: "#22543d",
-  },
-  badgeInactive: {
-    backgroundColor: "#fed7d7",
-    color: "#c53030",
-  },
-  budgetAmount: {
-    display: "flex",
-    alignItems: "baseline",
-    gap: "0.5rem",
-    marginBottom: "0.5rem",
-  },
-  budgetValue: {
-    fontSize: "1.5rem",
-    fontWeight: "700",
-    color: "#1a202c",
-  },
-  budgetTotal: {
-    fontSize: "1rem",
-    color: "#718096",
-  },
-  budgetBar: {
-    width: "100%",
-    height: "12px",
-    backgroundColor: "#e2e8f0",
-    borderRadius: "6px",
-    overflow: "hidden",
-    marginBottom: "0.5rem",
-  },
-  budgetProgress: {
-    height: "100%",
-    transition: "width 0.3s ease",
-    borderRadius: "6px",
-  },
-  budgetDetails: {
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: "0.75rem",
-  },
-  budgetLabel: {
-    fontSize: "0.75rem",
-    color: "#718096",
-  },
-  membersSection: {
-    marginTop: "2rem",
-  },
-  sectionTitle: {
-    fontSize: "1.5rem",
-    fontWeight: "700",
-    color: "#1a202c",
-    marginBottom: "1rem",
-  },
-  emptyState: {
-    textAlign: "center",
-    padding: "4rem 2rem",
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-  },
-  membersGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-    gap: "1rem",
-  },
-  memberCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    padding: "1.5rem",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    transition: "box-shadow 0.2s",
-  },
-  memberInfo: {
-    flex: 1,
-  },
-  memberName: {
-    fontSize: "1.125rem",
-    fontWeight: "600",
-    color: "#1a202c",
-    margin: "0 0 0.25rem 0",
-  },
-  memberEmail: {
-    fontSize: "0.875rem",
-    color: "#718096",
-    display: "block",
-    marginBottom: "0.25rem",
-  },
-  memberTitle: {
-    fontSize: "0.875rem",
-    color: "#4a5568",
-    display: "block",
-    marginBottom: "0.5rem",
-  },
-  roleBadge: {
-    display: "inline-block",
-    padding: "0.25rem 0.75rem",
-    borderRadius: "12px",
-    fontSize: "0.75rem",
-    fontWeight: "600",
-    color: "#ffffff",
-    textTransform: "uppercase",
-  },
-  removeButton: {
-    width: "28px",
-    height: "28px",
-    backgroundColor: "#fed7d7",
-    color: "#c53030",
-    border: "none",
-    borderRadius: "50%",
-    cursor: "pointer",
-    fontSize: "1.25rem",
-    lineHeight: "1",
-    transition: "all 0.2s",
-  },
-  modalContent: {
-    minWidth: "500px",
-  },
-  modalDescription: {
-    fontSize: "0.875rem",
-    color: "#718096",
-    marginBottom: "1rem",
-  },
-  noUsers: {
-    textAlign: "center",
-    padding: "2rem",
-    color: "#718096",
-  },
-  userList: {
-    maxHeight: "400px",
-    overflowY: "auto",
-    border: "1px solid #e2e8f0",
-    borderRadius: "8px",
-    padding: "0.5rem",
-  },
-  userItem: {
-    display: "flex",
-    alignItems: "center",
-    gap: "1rem",
-    padding: "0.75rem",
-    borderRadius: "6px",
-    cursor: "pointer",
-    transition: "background-color 0.2s",
-  },
-  checkbox: {
-    width: "18px",
-    height: "18px",
-    cursor: "pointer",
-  },
-  userDetails: {
-    display: "flex",
-    flexDirection: "column",
-    flex: 1,
-  },
-  userName: {
-    fontSize: "0.95rem",
-    fontWeight: "600",
-    color: "#1a202c",
-  },
-  userEmail: {
-    fontSize: "0.85rem",
-    color: "#718096",
-  },
-  userJobTitle: {
-    fontSize: "0.8rem",
-    color: "#a0aec0",
-  },
-  modalActions: {
-    display: "flex",
-    gap: "1rem",
-    justifyContent: "flex-end",
-    marginTop: "1.5rem",
-  },
-  cancelButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#4a5568",
-    backgroundColor: "#e2e8f0",
-    border: "none",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-  submitButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#ffffff",
-    backgroundColor: "#667eea",
-    border: "none",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-};

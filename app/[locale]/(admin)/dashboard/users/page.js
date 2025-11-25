@@ -2,29 +2,49 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import UserTable from "@/components/admin/UserTable";
 import UserForm from "@/components/admin/UserForm";
 import Modal from "@/components/common/Modal";
 import Loading from "@/components/common/Loading";
 import ErrorBox from "@/components/common/ErrorBox";
+import PageHeader from "@/components/common/PageHeader";
+import Button from "@/components/common/Button";
 import { authFetch, isAuthenticated, isManager, getUser } from "@/lib/client/auth";
+import { useModalState } from "@/hooks/useModalState";
+import { theme } from "@/styles/theme";
 
 export default function UsersPage() {
+  const t = useTranslations("dashboard");
+  const locale = useLocale();
   const router = useRouter();
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [formLoading, setFormLoading] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState(null);
-  const [selectedUsers, setSelectedUsers] = useState([]);
-  const [bulkAction, setBulkAction] = useState("");
 
-  const [departments, setDepartments] = useState([]);
-  const [companies, setCompanies] = useState([]);
-  const [currentUser, setCurrentUser] = useState(null);
+  // UI State - Loading, errors, form loading
+  const [ui, setUI] = useState({
+    loading: true,
+    error: null,
+    formLoading: false
+  });
 
+  // Data State - Fetched data
+  const [data, setData] = useState({
+    users: [],
+    departments: [],
+    companies: [],
+    currentUser: null
+  });
+
+  // Selection State - User interactions
+  const [selection, setSelection] = useState({
+    selectedUsers: [],
+    deleteConfirm: null,
+    bulkAction: ""
+  });
+
+  // Modal State (already optimized with custom hook)
+  const editModal = useModalState();
+
+  // Filters (keep separate - complex object)
   const [filters, setFilters] = useState({
     role: "",
     status: "",
@@ -35,17 +55,17 @@ export default function UsersPage() {
 
   useEffect(() => {
     if (!isAuthenticated()) {
-      router.push("/login");
+      router.push(`/${locale}/login`);
       return;
     }
 
     if (!isManager()) {
-      router.push("/chat");
+      router.push(`/${locale}/chat`);
       return;
     }
 
     const user = getUser();
-    setCurrentUser(user);
+    setData(prev => ({ ...prev, currentUser: user }));
 
     fetchUsers();
     fetchDepartments();
@@ -61,7 +81,7 @@ export default function UsersPage() {
       if (response.ok) {
         const data = await response.json();
         console.log("UsersPage: fetchCompanies data:", data);
-        setCompanies(data.companies || []);
+        setData(prev => ({ ...prev, companies: data.companies || [] }));
       }
     } catch (err) {
       console.error("Failed to fetch companies:", err);
@@ -74,7 +94,7 @@ export default function UsersPage() {
       if (response.ok) {
         const data = await response.json();
         console.log("UsersPage: fetchDepartments data:", data);
-        setDepartments(Array.isArray(data) ? data : []);
+        setData(prev => ({ ...prev, departments: Array.isArray(data) ? data : [] }));
       }
     } catch (err) {
       console.error("Failed to fetch departments:", err);
@@ -83,8 +103,7 @@ export default function UsersPage() {
 
   const fetchUsers = async () => {
     try {
-      setLoading(true);
-      setError(null);
+      setUI(prev => ({ ...prev, loading: true, error: null }));
 
       const params = new URLSearchParams();
       if (filters.role) params.append("role", filters.role);
@@ -96,46 +115,44 @@ export default function UsersPage() {
       const response = await authFetch(`/api/users?${params.toString()}`);
 
       if (!response.ok) {
-        throw new Error("Failed to fetch users");
+        throw new Error(t("error.fetch_users"));
       }
 
       const data = await response.json();
       console.log("UsersPage: fetchUsers data:", data);
-      setUsers(Array.isArray(data) ? data : []);
+      setData(prev => ({ ...prev, users: Array.isArray(data) ? data : [] }));
     } catch (err) {
-      setError(err.message);
+      setUI(prev => ({ ...prev, error: err.message }));
     } finally {
-      setLoading(false);
+      setUI(prev => ({ ...prev, loading: false }));
     }
   };
 
   const handleEditUser = (user) => {
-    setSelectedUser(user);
-    setIsModalOpen(true);
+    editModal.open(user);
   };
 
   const handleDeleteUser = (user) => {
-    setDeleteConfirm(user);
+    setSelection(prev => ({ ...prev, deleteConfirm: user }));
   };
 
   const handleCancel = () => {
-    setIsModalOpen(false);
-    setSelectedUser(null);
-    setDeleteConfirm(null);
+    editModal.close();
+    setSelection(prev => ({ ...prev, deleteConfirm: null }));
   };
 
   const handleSubmit = async (userData) => {
     console.log("=== handleSubmit called ===");
-    console.log("selectedUser:", selectedUser);
+    console.log("editModal.data:", editModal.data);
     console.log("userData received:", userData);
 
     try {
-      setFormLoading(true);
-      const url = selectedUser
-        ? `/api/users/${selectedUser._id}`
+      setUI(prev => ({ ...prev, formLoading: true }));
+      const url = editModal.data
+        ? `/api/users/${editModal.data._id}`
         : "/api/users";
 
-      const method = selectedUser ? "PUT" : "POST";
+      const method = editModal.data ? "PUT" : "POST";
 
       console.log("Making request to:", url);
       console.log("Method:", method);
@@ -152,7 +169,7 @@ export default function UsersPage() {
       if (!response.ok) {
         const data = await response.json();
         console.error("Error response:", data);
-        throw new Error(data.error || "Failed to save user");
+        throw new Error(data.error || t("error.save_user"));
       }
 
       const responseData = await response.json();
@@ -160,29 +177,29 @@ export default function UsersPage() {
 
       await fetchUsers();
       handleCancel();
-      alert("User updated successfully!");
+      alert(t("users.user_updated"));
     } catch (err) {
       console.error("Failed to save user:", err);
       console.error("Error stack:", err.stack);
       alert(err.message);
     } finally {
-      setFormLoading(false);
+      setUI(prev => ({ ...prev, formLoading: false }));
       console.log("=== handleSubmit finished ===");
     }
   };
 
   const confirmDelete = async () => {
-    if (!deleteConfirm) return;
+    if (!selection.deleteConfirm) return;
 
     try {
-      setFormLoading(true);
-      const response = await authFetch(`/api/users/${deleteConfirm._id}`, {
+      setUI(prev => ({ ...prev, formLoading: true }));
+      const response = await authFetch(`/api/users/${selection.deleteConfirm._id}`, {
         method: "DELETE",
       });
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || "Failed to delete user");
+        throw new Error(data.error || t("error.delete_user"));
       }
 
       await fetchUsers();
@@ -191,41 +208,74 @@ export default function UsersPage() {
       console.error("Failed to delete user:", err);
       alert(err.message);
     } finally {
-      setFormLoading(false);
+      setUI(prev => ({ ...prev, formLoading: false }));
     }
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <div>
-          <h1 style={styles.title}>Users</h1>
-          <p style={styles.subtitle}>Manage users and their roles</p>
-        </div>
-        <button onClick={() => { setSelectedUser(null); setIsModalOpen(true); }} style={styles.addButton}>
-          Add New User
-        </button>
-      </div>
+    <div style={theme.pageLayout.container}>
+      <PageHeader
+        icon={theme.icons.users}
+        title={t("users.title")}
+        subtitle={t("users.subtitle")}
+        action={
+          <Button
+            variant="primary"
+            onClick={() => editModal.open(null)}
+            icon={theme.icons.add}
+          >
+            {t("users.add_user")}
+          </Button>
+        }
+      />
 
-      <div style={styles.filters}>
+      {ui.error && <ErrorBox message={ui.error} />}
+      {ui.loading && <Loading />}
+
+      <div style={{
+        display: "flex",
+        gap: theme.spacing[4],
+        marginBottom: theme.spacing[6],
+        flexWrap: "wrap",
+        backgroundColor: theme.colors.neutral.white,
+        padding: theme.spacing[4],
+        borderRadius: theme.borderRadius.lg,
+        boxShadow: theme.shadows.sm,
+        border: `1px solid ${theme.colors.border}`
+      }}>
         <input
           type="text"
-          placeholder="Search by name or email..."
+          placeholder={t("users.search_placeholder")}
           value={filters.search}
           onChange={(e) =>
             setFilters({ ...filters, search: e.target.value })
           }
-          style={styles.searchInput}
+          style={{
+            flex: 1,
+            minWidth: "200px",
+            padding: theme.spacing[2],
+            borderRadius: theme.borderRadius.md,
+            border: `1px solid ${theme.colors.border}`,
+            fontSize: theme.fontSizes.sm,
+            outline: "none"
+          }}
         />
 
-        {currentUser?.role === 'admin' && (
+        {data.currentUser?.role === 'admin' && (
           <select
             value={filters.companyId}
             onChange={(e) => setFilters({ ...filters, companyId: e.target.value })}
-            style={styles.filterSelect}
+            style={{
+              padding: theme.spacing.sm,
+              borderRadius: theme.borderRadius.md,
+              border: `1px solid ${theme.colors.border}`,
+              fontSize: theme.fontSizes.sm,
+              backgroundColor: theme.colors.surface,
+              minWidth: "150px"
+            }}
           >
-            <option value="">All Companies</option>
-            {companies.map((company) => (
+            <option value="">{t("users.filter.all_companies")}</option>
+            {data.companies.map((company) => (
               <option key={company._id} value={company._id}>
                 {company.name}
               </option>
@@ -236,32 +286,53 @@ export default function UsersPage() {
         <select
           value={filters.role}
           onChange={(e) => setFilters({ ...filters, role: e.target.value })}
-          style={styles.filterSelect}
+          style={{
+            padding: theme.spacing.sm,
+            borderRadius: theme.borderRadius.md,
+            border: `1px solid ${theme.colors.border}`,
+            fontSize: theme.fontSizes.sm,
+            backgroundColor: theme.colors.surface,
+            minWidth: "150px"
+          }}
         >
-          <option value="">All Roles</option>
-          <option value="user">User</option>
-          <option value="manager">Manager</option>
-          <option value="admin">Admin</option>
+          <option value="">{t("users.filter.all_roles")}</option>
+          <option value="user">{t("users.form.roles.user")}</option>
+          <option value="manager">{t("users.form.roles.manager")}</option>
+          <option value="admin">{t("users.form.roles.admin")}</option>
         </select>
         <select
           value={filters.status}
           onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-          style={styles.filterSelect}
+          style={{
+            padding: theme.spacing.sm,
+            borderRadius: theme.borderRadius.md,
+            border: `1px solid ${theme.colors.border}`,
+            fontSize: theme.fontSizes.sm,
+            backgroundColor: theme.colors.surface,
+            minWidth: "150px"
+          }}
         >
-          <option value="">All Status</option>
-          <option value="active">Active</option>
-          <option value="pending_verification">Pending Verification</option>
-          <option value="pending_approval">Pending Approval</option>
-          <option value="suspended">Suspended</option>
-          <option value="deleted">Deleted</option>
+          <option value="">{t("users.filter.all_status")}</option>
+          <option value="active">{t("users.form.statuses.active")}</option>
+          <option value="pending_verification">{t("users.form.statuses.pending_verification")}</option>
+          <option value="pending_approval">{t("users.form.statuses.pending_approval")}</option>
+          <option value="suspended">{t("users.form.statuses.suspended")}</option>
+          <option value="deleted">{t("users.form.statuses.deleted")}</option>
         </select>
         <select
           value={filters.departmentId}
           onChange={(e) => setFilters({ ...filters, departmentId: e.target.value })}
-          style={styles.filterSelect}
+          style={{
+            padding: theme.spacing.sm,
+            borderRadius: theme.borderRadius.md,
+            border: `1px solid ${theme.colors.border}`,
+            fontSize: theme.fontSizes.sm,
+            backgroundColor: theme.colors.surface,
+            minWidth: "150px"
+          }}
         >
-          <option value="">All Departments</option>
-          {departments.map((dept) => (
+          <option value="">{t("users.filter.all_departments")}</option>
+          {data.departments.map((dept) => (
             <option key={dept._id} value={dept._id}>
               {dept.name}
             </option>
@@ -270,56 +341,74 @@ export default function UsersPage() {
       </div>
 
       <UserTable
-        users={users}
+        users={data.users}
         onEdit={handleEditUser}
         onDelete={handleDeleteUser}
-        loading={loading}
+        loading={ui.loading}
       />
 
       <Modal
-        isOpen={isModalOpen}
+        isOpen={editModal.isOpen}
         onClose={handleCancel}
-        title={selectedUser ? "Edit User" : "Add New User"}
+        title={editModal.data ? t("users.edit_user") : t("users.add_user")}
       >
         <UserForm
-          user={selectedUser}
+          user={editModal.data}
           onSubmit={handleSubmit}
           onCancel={handleCancel}
-          loading={formLoading}
-          departments={departments}
+          loading={ui.formLoading}
+          departments={data.departments}
+          companies={data.companies}
+          currentUser={data.currentUser}
         />
       </Modal>
 
-      {deleteConfirm && (
+      {selection.deleteConfirm && (
         <Modal
-          isOpen={!!deleteConfirm}
-          onClose={() => setDeleteConfirm(null)}
-          title="Confirm Delete"
+          isOpen={!!selection.deleteConfirm}
+          onClose={() => setSelection(prev => ({ ...prev, deleteConfirm: null }))}
+          title={t("users.confirm_delete")}
         >
-          <div style={styles.deleteConfirm}>
-            <p style={styles.deleteText}>
-              Are you sure you want to delete{" "}
-              <strong>{deleteConfirm.name}</strong> ({deleteConfirm.email})?
+          <div style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: theme.spacing.md
+          }}>
+            <p style={{
+              fontSize: theme.fontSizes.md,
+              color: theme.colors.text.primary
+            }}>
+              {t("users.delete_confirm_text", { name: selection.deleteConfirm.name, email: selection.deleteConfirm.email })}
             </p>
-            <p style={styles.deleteWarning}>
-              This will also delete all their conversations and cannot be
-              undone.
+            <p style={{
+              fontSize: theme.fontSizes.sm,
+              color: theme.colors.danger,
+              backgroundColor: theme.colors.dangerLight,
+              padding: theme.spacing.sm,
+              borderRadius: theme.borderRadius.md
+            }}>
+              {t("users.delete_warning")}
             </p>
-            <div style={styles.deleteActions}>
-              <button
-                onClick={() => setDeleteConfirm(null)}
-                style={styles.cancelButton}
-                disabled={formLoading}
+            <div style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: theme.spacing.sm,
+              marginTop: theme.spacing.md
+            }}>
+              <Button
+                variant="ghost"
+                onClick={() => setSelection(prev => ({ ...prev, deleteConfirm: null }))}
+                disabled={ui.formLoading}
               >
-                Cancel
-              </button>
-              <button
+                {t("users.form.cancel")}
+              </Button>
+              <Button
+                variant="danger"
                 onClick={confirmDelete}
-                style={styles.deleteButton}
-                disabled={formLoading}
+                loading={ui.formLoading}
               >
-                {formLoading ? "Deleting..." : "Delete User"}
-              </button>
+                {t("users.delete_user")}
+              </Button>
             </div>
           </div>
         </Modal>
@@ -328,102 +417,4 @@ export default function UsersPage() {
   );
 }
 
-const styles = {
-  container: {
-    padding: "2rem",
-    maxWidth: "1400px",
-    margin: "0 auto",
-  },
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: "2rem",
-  },
-  title: {
-    fontSize: "2rem",
-    fontWeight: "700",
-    color: "#1a202c",
-    marginBottom: "0.5rem",
-  },
-  subtitle: {
-    fontSize: "1rem",
-    color: "#718096",
-  },
-  addButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#ffffff",
-    backgroundColor: "#667eea",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-    transition: "background-color 0.2s",
-    boxShadow: "0 2px 4px rgba(102, 126, 234, 0.2)",
-  },
-  filters: {
-    display: "flex",
-    gap: "1rem",
-    marginBottom: "1.5rem",
-    flexWrap: "wrap",
-  },
-  searchInput: {
-    flex: "1",
-    minWidth: "300px",
-    padding: "0.75rem",
-    fontSize: "1rem",
-    border: "2px solid #e2e8f0",
-    borderRadius: "8px",
-    outline: "none",
-  },
-  filterSelect: {
-    padding: "0.75rem",
-    fontSize: "1rem",
-    border: "2px solid #e2e8f0",
-    borderRadius: "8px",
-    outline: "none",
-    backgroundColor: "#ffffff",
-    cursor: "pointer",
-  },
-  deleteConfirm: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "1rem",
-  },
-  deleteText: {
-    fontSize: "1rem",
-    color: "#1a202c",
-  },
-  deleteWarning: {
-    fontSize: "0.95rem",
-    color: "#e53e3e",
-    fontWeight: "600",
-  },
-  deleteActions: {
-    display: "flex",
-    gap: "1rem",
-    justifyContent: "flex-end",
-    marginTop: "1rem",
-  },
-  cancelButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#4a5568",
-    backgroundColor: "#e2e8f0",
-    border: "none",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-  deleteButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "1rem",
-    fontWeight: "600",
-    color: "#ffffff",
-    backgroundColor: "#e53e3e",
-    border: "none",
-    borderRadius: "6px",
-    cursor: "pointer",
-  },
-};
+

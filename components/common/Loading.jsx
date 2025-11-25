@@ -1,10 +1,15 @@
 "use client";
 
-export default function Loading({ text = "Loading..." }) {
+import { useTranslations } from "next-intl";
+
+export default function Loading({ text }) {
+  const t = useTranslations("common");
+  const displayText = text || t("actions.loading");
+
   return (
     <div style={styles.loadingContainer}>
       <div style={styles.spinner}></div>
-      <p style={styles.loadingText}>{text}</p>
+      <p style={styles.loadingText}>{displayText}</p>
       <style jsx>{`
         @keyframes spin {
           0% { transform: rotate(0deg); }

@@ -2,12 +2,19 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import Loading from "@/components/common/Loading";
 import ErrorBox from "@/components/common/ErrorBox";
 import { authFetch, isAuthenticated, isManager, getUser } from "@/lib/client/auth";
+import { theme } from "@/styles/theme";
+import PageHeader from "@/components/common/PageHeader";
+import Card from "@/components/common/Card";
+import Button from "@/components/common/Button";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const t = useTranslations("dashboard");
+  const locale = useLocale();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -15,18 +22,18 @@ export default function DashboardPage() {
   useEffect(() => {
     // Check authentication
     if (!isAuthenticated()) {
-      router.push("/login");
+      router.push(`/${locale}/login`);
       return;
     }
 
     if (!isManager()) {
       // Regular users should go to their account page
-      router.push("/account");
+      router.push(`/${locale}/account`);
       return;
     }
 
     fetchStats();
-  }, [router]);
+  }, [router, locale]);
 
   const fetchStats = async () => {
     try {
@@ -36,7 +43,7 @@ export default function DashboardPage() {
       const response = await authFetch("/api/admin/stats");
 
       if (!response.ok) {
-        throw new Error("Failed to fetch statistics");
+        throw new Error(t("error.fetch_stats"));
       }
 
       const data = await response.json();
@@ -67,156 +74,167 @@ export default function DashboardPage() {
       : 0;
 
   const user = getUser();
-  const dashboardTitle = user?.role === "admin" ? "Admin Dashboard" : "Manager Dashboard";
+  const dashboardTitle = user?.role === "admin" ? t("title.admin") : t("title.manager");
 
   return (
-    <div>
+    <div style={theme.pageLayout.container}>
       {/* Header with Quick Actions */}
-      <div style={styles.header}>
-        <div>
-          <h1 style={styles.title}>{dashboardTitle}</h1>
-          <p style={styles.subtitle}>
-            Welcome back! Here's what's happening with your application.
-          </p>
-        </div>
-        <div style={styles.quickActions}>
-          <button
-            onClick={() => router.push("/dashboard/users")}
-            style={styles.actionButton}
+      <PageHeader
+        icon={theme.icons.dashboard}
+        title={dashboardTitle}
+        subtitle={t("subtitle")}
+      >
+        <Button
+          variant="primary"
+          onClick={() => router.push(`/${locale}/dashboard/users`)}
+          icon={theme.icons.add}
+        >
+          {t("buttons.add_user")}
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => router.push(`/${locale}/dashboard/conversations`)}
+          icon={theme.icons.view}
+        >
+          {t("buttons.view_all")}
+        </Button>
+        {user?.role === "admin" && (
+          <Button
+            variant="secondary"
+            onClick={() => router.push(`/${locale}/dashboard/companies`)}
+            icon={theme.icons.companies}
           >
-            + Add User
-          </button>
-          <button
-            onClick={() => router.push("/dashboard/conversations")}
-            style={styles.actionButton}
-          >
-            📊 View All
-          </button>
-          {user?.role === "admin" && (
-            <button
-              onClick={() => router.push("/dashboard/companies")}
-              style={{ ...styles.actionButton, backgroundColor: "#805ad5" }}
-            >
-              🏢 Manage Companies
-            </button>
-          )}
-          <button onClick={fetchStats} style={styles.refreshButton}>
-            🔄 Refresh
-          </button>
-        </div>
-      </div>
+            {t("buttons.manage_companies")}
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          onClick={fetchStats}
+          title={t("buttons.refresh")}
+        >
+          {theme.icons.refresh}
+        </Button>
+      </PageHeader>
 
       {/* Main Stats Grid */}
-      <div style={styles.grid}>
-        <div style={{ ...styles.card, ...styles.cardPrimary }}>
-          <div style={styles.cardIcon}>👥</div>
-          <div style={styles.cardContent}>
-            <h3 style={styles.cardTitle}>Total Users</h3>
-            <p style={styles.cardValue}>{stats?.users.total || 0}</p>
-            <p style={styles.cardLabel}>
-              +{stats?.users.newThisMonth || 0} new this month
+      <div style={theme.gridLayouts.stats}>
+        <Card variant="stat" style={{ borderLeft: `4px solid ${theme.colors.primary.main}` }}>
+          <div style={{ fontSize: '2.5rem', lineHeight: 1 }}>{theme.icons.users}</div>
+          <div style={{ flex: 1 }}>
+            <h3 style={{ fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray500, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: theme.spacing[2] }}>{t("stats.total_users")}</h3>
+            <p style={{ fontSize: '2.5rem', fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, marginBottom: theme.spacing[2], lineHeight: 1 }}>{stats?.users.total || 0}</p>
+            <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray400, marginBottom: theme.spacing[3] }}>
+              {t("stats.new_this_month", { count: stats?.users.newThisMonth || 0 })}
             </p>
-            <div style={styles.cardProgress}>
+            <div style={{ width: "100%", height: "6px", backgroundColor: theme.colors.neutral.gray200, borderRadius: "3px", overflow: "hidden" }}>
               <div
                 style={{
-                  ...styles.cardProgressBar,
+                  height: "100%",
                   width: `${Math.min(
                     ((stats?.users.newThisMonth || 0) /
                       Math.max(stats?.users.total || 1, 1)) *
                     100,
                     100
                   )}%`,
-                  backgroundColor: "#667eea",
+                  backgroundColor: theme.colors.primary.main,
+                  borderRadius: "3px",
+                  transition: "width 0.5s ease"
                 }}
               />
             </div>
           </div>
-        </div>
+        </Card>
 
-        <div style={{ ...styles.card, ...styles.cardSuccess }}>
-          <div style={styles.cardIcon}>✓</div>
-          <div style={styles.cardContent}>
-            <h3 style={styles.cardTitle}>Active Users</h3>
-            <p style={styles.cardValue}>{stats?.users.active || 0}</p>
-            <p style={styles.cardLabel}>{activeUserRate}% active rate</p>
-            <div style={styles.cardProgress}>
+        <Card variant="stat" style={{ borderLeft: `4px solid ${theme.colors.success.main}` }}>
+          <div style={{ fontSize: '2.5rem', lineHeight: 1 }}>{theme.icons.verified}</div>
+          <div style={{ flex: 1 }}>
+            <h3 style={{ fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray500, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: theme.spacing[2] }}>{t("stats.active_users")}</h3>
+            <p style={{ fontSize: '2.5rem', fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, marginBottom: theme.spacing[2], lineHeight: 1 }}>{stats?.users.active || 0}</p>
+            <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray400, marginBottom: theme.spacing[3] }}>{t("stats.active_rate", { rate: activeUserRate })}</p>
+            <div style={{ width: "100%", height: "6px", backgroundColor: theme.colors.neutral.gray200, borderRadius: "3px", overflow: "hidden" }}>
               <div
                 style={{
-                  ...styles.cardProgressBar,
+                  height: "100%",
                   width: `${activeUserRate}%`,
-                  backgroundColor: "#48bb78",
+                  backgroundColor: theme.colors.success.main,
+                  borderRadius: "3px",
+                  transition: "width 0.5s ease"
                 }}
               />
             </div>
           </div>
-        </div>
+        </Card>
 
-        <div style={{ ...styles.card, ...styles.cardWarning }}>
-          <div style={styles.cardIcon}>💬</div>
-          <div style={styles.cardContent}>
-            <h3 style={styles.cardTitle}>Conversations</h3>
-            <p style={styles.cardValue}>{stats?.conversations.total || 0}</p>
-            <p style={styles.cardLabel}>
-              +{stats?.conversations.thisMonth || 0} this month
+        <Card variant="stat" style={{ borderLeft: `4px solid ${theme.colors.warning.main}` }}>
+          <div style={{ fontSize: '2.5rem', lineHeight: 1 }}>{theme.icons.conversations}</div>
+          <div style={{ flex: 1 }}>
+            <h3 style={{ fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray500, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: theme.spacing[2] }}>{t("stats.conversations")}</h3>
+            <p style={{ fontSize: '2.5rem', fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, marginBottom: theme.spacing[2], lineHeight: 1 }}>{stats?.conversations.total || 0}</p>
+            <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray400, marginBottom: theme.spacing[3] }}>
+              {t("stats.new_this_month", { count: stats?.conversations.thisMonth || 0 })}
             </p>
-            <div style={styles.cardProgress}>
+            <div style={{ width: "100%", height: "6px", backgroundColor: theme.colors.neutral.gray200, borderRadius: "3px", overflow: "hidden" }}>
               <div
                 style={{
-                  ...styles.cardProgressBar,
+                  height: "100%",
                   width: `${Math.min(
                     ((stats?.conversations.thisMonth || 0) /
                       Math.max(stats?.conversations.total || 1, 1)) *
                     100,
                     100
                   )}%`,
-                  backgroundColor: "#ed8936",
+                  backgroundColor: theme.colors.warning.main,
+                  borderRadius: "3px",
+                  transition: "width 0.5s ease"
                 }}
               />
             </div>
           </div>
-        </div>
+        </Card>
 
-        <div style={{ ...styles.card, ...styles.cardInfo }}>
-          <div style={styles.cardIcon}>💭</div>
-          <div style={styles.cardContent}>
-            <h3 style={styles.cardTitle}>Messages</h3>
-            <p style={styles.cardValue}>{stats?.messages.total || 0}</p>
-            <p style={styles.cardLabel}>
-              +{stats?.messages.thisMonth || 0} this month
+        <Card variant="stat" style={{ borderLeft: `4px solid ${theme.colors.info.main}` }}>
+          <div style={{ fontSize: '2.5rem', lineHeight: 1 }}>{theme.icons.messages}</div>
+          <div style={{ flex: 1 }}>
+            <h3 style={{ fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray500, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: theme.spacing[2] }}>{t("stats.messages")}</h3>
+            <p style={{ fontSize: '2.5rem', fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, marginBottom: theme.spacing[2], lineHeight: 1 }}>{stats?.messages.total || 0}</p>
+            <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray400, marginBottom: theme.spacing[3] }}>
+              {t("stats.new_this_month", { count: stats?.messages.thisMonth || 0 })}
             </p>
-            <div style={styles.cardProgress}>
+            <div style={{ width: "100%", height: "6px", backgroundColor: theme.colors.neutral.gray200, borderRadius: "3px", overflow: "hidden" }}>
               <div
                 style={{
-                  ...styles.cardProgressBar,
+                  height: "100%",
                   width: `${Math.min(
                     ((stats?.messages.thisMonth || 0) /
                       Math.max(stats?.messages.total || 1, 1)) *
                     100,
                     100
                   )}%`,
-                  backgroundColor: "#4299e1",
+                  backgroundColor: theme.colors.info.main,
+                  borderRadius: "3px",
+                  transition: "width 0.5s ease"
                 }}
               />
             </div>
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* Admin: Companies Stats */}
       {user?.role === "admin" && stats?.companies && (
-        <div style={{ ...styles.grid, gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))" }}>
-          <div style={{ ...styles.card, borderLeftColor: "#805ad5" }}>
-            <div style={styles.cardIcon}>🏢</div>
-            <div style={styles.cardContent}>
-              <h3 style={styles.cardTitle}>Total Companies</h3>
-              <p style={styles.cardValue}>{stats.companies.total || 0}</p>
-              <p style={styles.cardLabel}>
-                +{stats.companies.newThisMonth || 0} new this month
+        <div style={{ ...theme.gridLayouts.stats, marginTop: theme.spacing[8] }}>
+          <Card variant="stat" style={{ borderLeft: `4px solid #805ad5` }}>
+            <div style={{ fontSize: '2.5rem', lineHeight: 1 }}>{theme.icons.companies}</div>
+            <div style={{ flex: 1 }}>
+              <h3 style={{ fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray500, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: theme.spacing[2] }}>{t("stats.total_companies")}</h3>
+              <p style={{ fontSize: '2.5rem', fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, marginBottom: theme.spacing[2], lineHeight: 1 }}>{stats.companies.total || 0}</p>
+              <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray400, marginBottom: theme.spacing[3] }}>
+                {t("stats.new_this_month", { count: stats.companies.newThisMonth || 0 })}
               </p>
-              <div style={styles.cardProgress}>
+              <div style={{ width: "100%", height: "6px", backgroundColor: theme.colors.neutral.gray200, borderRadius: "3px", overflow: "hidden" }}>
                 <div
                   style={{
-                    ...styles.cardProgressBar,
+                    height: "100%",
                     width: `${Math.min(
                       ((stats.companies.newThisMonth || 0) /
                         Math.max(stats.companies.total || 1, 1)) *
@@ -224,69 +242,72 @@ export default function DashboardPage() {
                       100
                     )}%`,
                     backgroundColor: "#805ad5",
+                    borderRadius: "3px",
+                    transition: "width 0.5s ease"
                   }}
                 />
               </div>
             </div>
-          </div>
+          </Card>
 
-          <div style={{ ...styles.card, borderLeftColor: "#38a169" }}>
-            <div style={styles.cardIcon}>✅</div>
-            <div style={styles.cardContent}>
-              <h3 style={styles.cardTitle}>Active Companies</h3>
-              <p style={styles.cardValue}>{stats.companies.active || 0}</p>
-              <p style={styles.cardLabel}>
-                {stats.companies.total > 0
-                  ? ((stats.companies.active / stats.companies.total) * 100).toFixed(1)
-                  : 0}
-                % active rate
+          <Card variant="stat" style={{ borderLeft: `4px solid ${theme.colors.success.main}` }}>
+            <div style={{ fontSize: '2.5rem', lineHeight: 1 }}>{theme.icons.success}</div>
+            <div style={{ flex: 1 }}>
+              <h3 style={{ fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray500, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: theme.spacing[2] }}>{t("stats.active_companies")}</h3>
+              <p style={{ fontSize: '2.5rem', fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, marginBottom: theme.spacing[2], lineHeight: 1 }}>{stats.companies.active || 0}</p>
+              <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray400, marginBottom: theme.spacing[3] }}>
+                {t("stats.active_rate", {
+                  rate: stats.companies.total > 0
+                    ? ((stats.companies.active / stats.companies.total) * 100).toFixed(1)
+                    : 0
+                })}
               </p>
             </div>
-          </div>
+          </Card>
         </div>
       )}
 
       {/* Engagement Metrics */}
-      <div style={styles.metricsGrid}>
-        <div style={styles.metricCard}>
-          <div style={styles.metricHeader}>
-            <span style={styles.metricIcon}>📊</span>
-            <h3 style={styles.metricTitle}>Avg Messages/User</h3>
+      <div style={{ ...theme.gridLayouts.info, marginTop: theme.spacing[8], marginBottom: theme.spacing[8] }}>
+        <div style={{ backgroundColor: theme.colors.neutral.gray50, padding: theme.spacing[5], borderRadius: '10px', border: `1px solid ${theme.colors.neutral.gray200}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing[2], marginBottom: theme.spacing[3] }}>
+            <span style={{ fontSize: theme.fontSizes.xl }}>{theme.icons.analytics}</span>
+            <h3 style={{ fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600, margin: 0 }}>{t("metrics.avg_messages_user")}</h3>
           </div>
-          <p style={styles.metricValue}>{avgMessagesPerUser}</p>
-          <p style={styles.metricDescription}>
-            Total: {stats?.messages.total || 0} messages
+          <p style={{ fontSize: '1.75rem', fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, margin: `0 0 ${theme.spacing[1]} 0` }}>{avgMessagesPerUser}</p>
+          <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500, margin: 0 }}>
+            {t("metrics.total_messages", { count: stats?.messages.total || 0 })}
           </p>
         </div>
 
-        <div style={styles.metricCard}>
-          <div style={styles.metricHeader}>
-            <span style={styles.metricIcon}>👤</span>
-            <h3 style={styles.metricTitle}>User Types</h3>
+        <div style={{ backgroundColor: theme.colors.neutral.gray50, padding: theme.spacing[5], borderRadius: '10px', border: `1px solid ${theme.colors.neutral.gray200}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing[2], marginBottom: theme.spacing[3] }}>
+            <span style={{ fontSize: theme.fontSizes.xl }}>{theme.icons.users}</span>
+            <h3 style={{ fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600, margin: 0 }}>{t("metrics.user_types")}</h3>
           </div>
-          <p style={styles.metricValue}>
+          <p style={{ fontSize: '1.75rem', fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, margin: `0 0 ${theme.spacing[1]} 0` }}>
             {stats?.users.admins || 0} / {(stats?.users.total || 0) - (stats?.users.admins || 0)}
           </p>
-          <p style={styles.metricDescription}>Admins / Regular Users</p>
+          <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500, margin: 0 }}>{t("metrics.admins_regular")}</p>
         </div>
 
-        <div style={styles.metricCard}>
-          <div style={styles.metricHeader}>
-            <span style={styles.metricIcon}>💬</span>
-            <h3 style={styles.metricTitle}>Message Types</h3>
+        <div style={{ backgroundColor: theme.colors.neutral.gray50, padding: theme.spacing[5], borderRadius: '10px', border: `1px solid ${theme.colors.neutral.gray200}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing[2], marginBottom: theme.spacing[3] }}>
+            <span style={{ fontSize: theme.fontSizes.xl }}>{theme.icons.conversations}</span>
+            <h3 style={{ fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600, margin: 0 }}>{t("metrics.message_types")}</h3>
           </div>
-          <p style={styles.metricValue}>
+          <p style={{ fontSize: '1.75rem', fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, margin: `0 0 ${theme.spacing[1]} 0` }}>
             {stats?.messages.userMessages || 0} / {stats?.messages.assistantMessages || 0}
           </p>
-          <p style={styles.metricDescription}>User / Assistant</p>
+          <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500, margin: 0 }}>{t("metrics.user_assistant")}</p>
         </div>
 
-        <div style={styles.metricCard}>
-          <div style={styles.metricHeader}>
-            <span style={styles.metricIcon}>📈</span>
-            <h3 style={styles.metricTitle}>Growth Rate</h3>
+        <div style={{ backgroundColor: theme.colors.neutral.gray50, padding: theme.spacing[5], borderRadius: '10px', border: `1px solid ${theme.colors.neutral.gray200}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing[2], marginBottom: theme.spacing[3] }}>
+            <span style={{ fontSize: theme.fontSizes.xl }}>{theme.icons.analytics}</span>
+            <h3 style={{ fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600, margin: 0 }}>{t("metrics.growth_rate")}</h3>
           </div>
-          <p style={styles.metricValue}>
+          <p style={{ fontSize: '1.75rem', fontWeight: theme.fontWeights.bold, color: theme.colors.neutral.gray800, margin: `0 0 ${theme.spacing[1]} 0` }}>
             {stats?.users.total > 0
               ? (
                 ((stats?.users.newThisMonth || 0) /
@@ -296,341 +317,82 @@ export default function DashboardPage() {
               : 0}
             %
           </p>
-          <p style={styles.metricDescription}>Monthly user growth</p>
+          <p style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500, margin: 0 }}>{t("metrics.monthly_growth")}</p>
         </div>
       </div>
 
       {/* Admin: Users by Company */}
       {user?.role === "admin" && stats?.usersByCompany && stats.usersByCompany.length > 0 && (
-        <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Users by Company</h2>
-          <div style={styles.table}>
-            <div style={styles.tableHeader}>
-              <div style={styles.tableHeaderCell}>Company</div>
-              <div style={styles.tableHeaderCell}>User Count</div>
-              <div style={styles.tableHeaderCell}>% of Total</div>
+        <Card style={{ marginBottom: theme.spacing[8] }}>
+          <h2 style={{ fontSize: theme.fontSizes.xl, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray800, marginBottom: theme.spacing[4] }}>{t("tables.users_by_company")}</h2>
+          <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing[2] }}>
+            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: theme.spacing[4], padding: theme.spacing[3], backgroundColor: theme.colors.neutral.gray50, borderRadius: "6px", fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              <div>{t("tables.company")}</div>
+              <div>{t("tables.user_count")}</div>
+              <div>{t("tables.percent_total")}</div>
             </div>
             {stats.usersByCompany.map((company, index) => (
-              <div key={index} style={styles.tableRow}>
-                <div style={styles.tableCell}>
-                  <div style={{ fontWeight: "600" }}>{company.name}</div>
-                </div>
-                <div style={styles.tableCell}>{company.count}</div>
-                <div style={styles.tableCell}>
+              <div key={index} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: theme.spacing[4], padding: theme.spacing[3], borderBottom: `1px solid ${theme.colors.neutral.gray200}`, alignItems: "center" }}>
+                <div style={{ fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray800 }}>{company.name}</div>
+                <div style={{ color: theme.colors.neutral.gray800 }}>{company.count}</div>
+                <div style={{ color: theme.colors.neutral.gray600 }}>
                   {((company.count / (stats.users.total || 1)) * 100).toFixed(1)}%
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       )}
 
       {stats?.topUsers && stats.topUsers.length > 0 && (
-        <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Top Active Users</h2>
-          <div style={styles.table}>
-            <div style={styles.tableHeader}>
-              <div style={styles.tableHeaderCell}>User</div>
-              <div style={styles.tableHeaderCell}>Messages</div>
-              <div style={styles.tableHeaderCell}>Conversations</div>
+        <Card style={{ marginBottom: theme.spacing[8] }}>
+          <h2 style={{ fontSize: theme.fontSizes.xl, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray800, marginBottom: theme.spacing[4] }}>{t("tables.top_active_users")}</h2>
+          <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing[2] }}>
+            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: theme.spacing[4], padding: theme.spacing[3], backgroundColor: theme.colors.neutral.gray50, borderRadius: "6px", fontSize: theme.fontSizes.sm, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              <div>{t("tables.user")}</div>
+              <div>{t("tables.messages")}</div>
+              <div>{t("tables.conversations")}</div>
             </div>
             {stats.topUsers.map((user, index) => (
-              <div key={index} style={styles.tableRow}>
-                <div style={styles.tableCell}>
-                  <div style={styles.userInfo}>
-                    <div style={styles.userAvatar}>
-                      {user.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                      <div style={styles.userName}>{user.name}</div>
-                      <div style={styles.userEmail}>{user.email}</div>
-                    </div>
+              <div key={index} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: theme.spacing[4], padding: theme.spacing[3], borderBottom: `1px solid ${theme.colors.neutral.gray200}`, alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: theme.spacing[3] }}>
+                  <div style={{ width: "36px", height: "36px", borderRadius: "50%", backgroundColor: theme.colors.primary.main, color: theme.colors.neutral.white, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: theme.fontWeights.semibold, fontSize: theme.fontSizes.sm }}>
+                    {user.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray800 }}>{user.name}</div>
+                    <div style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500 }}>{user.email}</div>
                   </div>
                 </div>
-                <div style={styles.tableCell}>{user.totalMessages || 0}</div>
-                <div style={styles.tableCell}>
+                <div style={{ color: theme.colors.neutral.gray800 }}>{user.totalMessages || 0}</div>
+                <div style={{ color: theme.colors.neutral.gray800 }}>
                   {user.totalConversations || 0}
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       )}
 
       {stats?.recentActivity && stats.recentActivity.length > 0 && (
-        <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Recent Activity</h2>
-          <div style={styles.activityList}>
+        <Card>
+          <h2 style={{ fontSize: theme.fontSizes.xl, fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray800, marginBottom: theme.spacing[4] }}>{t("tables.recent_activity")}</h2>
+          <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing[4] }}>
             {stats.recentActivity.map((conv, index) => (
-              <div key={index} style={styles.activityItem}>
-                <div style={styles.activityDot} />
-                <div style={styles.activityContent}>
-                  <div style={styles.activityTitle}>{conv.name}</div>
-                  <div style={styles.activityMeta}>
-                    {conv.userId?.name || "Unknown User"} •{" "}
+              <div key={index} style={{ display: "flex", gap: theme.spacing[4], alignItems: "flex-start" }}>
+                <div style={{ width: "10px", height: "10px", borderRadius: "50%", backgroundColor: theme.colors.primary.main, marginTop: "0.25rem", flexShrink: 0 }} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: theme.fontWeights.semibold, color: theme.colors.neutral.gray800, marginBottom: "0.25rem" }}>{conv.name}</div>
+                  <div style={{ fontSize: theme.fontSizes.sm, color: theme.colors.neutral.gray500 }}>
+                    {conv.userId?.name || t("tables.unknown_user")} •{" "}
                     {new Date(conv.lastMessageAt).toLocaleString()}
                   </div>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );
 }
-
-const styles = {
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: "2rem",
-    flexWrap: "wrap",
-    gap: "1rem",
-  },
-  title: {
-    fontSize: "2rem",
-    fontWeight: "700",
-    color: "#1a202c",
-    margin: "0 0 0.5rem 0",
-  },
-  subtitle: {
-    fontSize: "1rem",
-    color: "#718096",
-  },
-  quickActions: {
-    display: "flex",
-    gap: "0.75rem",
-    flexWrap: "wrap",
-  },
-  actionButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "0.95rem",
-    fontWeight: "600",
-    color: "#ffffff",
-    backgroundColor: "#667eea",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-    transition: "all 0.2s",
-    boxShadow: "0 2px 4px rgba(102, 126, 234, 0.2)",
-  },
-  refreshButton: {
-    padding: "0.75rem 1.5rem",
-    fontSize: "0.95rem",
-    fontWeight: "600",
-    color: "#4a5568",
-    backgroundColor: "#e2e8f0",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-    transition: "all 0.2s",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-    gap: "1.5rem",
-    marginBottom: "2rem",
-  },
-  card: {
-    backgroundColor: "#ffffff",
-    padding: "1.5rem",
-    borderRadius: "12px",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-    display: "flex",
-    gap: "1rem",
-    alignItems: "flex-start",
-    borderLeft: "4px solid transparent",
-    transition: "all 0.3s",
-  },
-  cardPrimary: {
-    borderLeftColor: "#667eea",
-  },
-  cardSuccess: {
-    borderLeftColor: "#48bb78",
-  },
-  cardWarning: {
-    borderLeftColor: "#ed8936",
-  },
-  cardInfo: {
-    borderLeftColor: "#4299e1",
-  },
-  cardIcon: {
-    fontSize: "2.5rem",
-    lineHeight: 1,
-  },
-  cardContent: {
-    flex: 1,
-  },
-  cardTitle: {
-    fontSize: "0.875rem",
-    fontWeight: "600",
-    color: "#718096",
-    margin: "0 0 0.5rem 0",
-    textTransform: "uppercase",
-    letterSpacing: "0.05em",
-  },
-  cardValue: {
-    fontSize: "2.5rem",
-    fontWeight: "700",
-    color: "#1a202c",
-    margin: "0 0 0.5rem 0",
-  },
-  cardLabel: {
-    fontSize: "0.875rem",
-    color: "#a0aec0",
-    margin: "0 0 0.75rem 0",
-  },
-  cardProgress: {
-    width: "100%",
-    height: "6px",
-    backgroundColor: "#e2e8f0",
-    borderRadius: "3px",
-    overflow: "hidden",
-  },
-  cardProgressBar: {
-    height: "100%",
-    transition: "width 0.5s ease",
-    borderRadius: "3px",
-  },
-  metricsGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-    gap: "1rem",
-    marginBottom: "2rem",
-  },
-  metricCard: {
-    backgroundColor: "#f7fafc",
-    padding: "1.25rem",
-    borderRadius: "10px",
-    border: "2px solid #e2e8f0",
-  },
-  metricHeader: {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.5rem",
-    marginBottom: "0.75rem",
-  },
-  metricIcon: {
-    fontSize: "1.25rem",
-  },
-  metricTitle: {
-    fontSize: "0.875rem",
-    fontWeight: "600",
-    color: "#4a5568",
-    margin: 0,
-  },
-  metricValue: {
-    fontSize: "1.75rem",
-    fontWeight: "700",
-    color: "#1a202c",
-    margin: "0 0 0.25rem 0",
-  },
-  metricDescription: {
-    fontSize: "0.875rem",
-    color: "#718096",
-    margin: 0,
-  },
-  section: {
-    backgroundColor: "#ffffff",
-    padding: "1.5rem",
-    borderRadius: "12px",
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.1)",
-    marginBottom: "2rem",
-  },
-  sectionTitle: {
-    fontSize: "1.25rem",
-    fontWeight: "600",
-    color: "#1a202c",
-    marginBottom: "1rem",
-  },
-  table: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "0.5rem",
-  },
-  tableHeader: {
-    display: "grid",
-    gridTemplateColumns: "2fr 1fr 1fr",
-    gap: "1rem",
-    padding: "0.75rem",
-    backgroundColor: "#f7fafc",
-    borderRadius: "6px",
-    fontSize: "0.875rem",
-    fontWeight: "600",
-    color: "#4a5568",
-    textTransform: "uppercase",
-    letterSpacing: "0.05em",
-  },
-  tableHeaderCell: {},
-  tableRow: {
-    display: "grid",
-    gridTemplateColumns: "2fr 1fr 1fr",
-    gap: "1rem",
-    padding: "0.75rem",
-    borderBottom: "1px solid #e2e8f0",
-    alignItems: "center",
-  },
-  tableCell: {
-    fontSize: "0.95rem",
-    color: "#1a202c",
-  },
-  userInfo: {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.75rem",
-  },
-  userAvatar: {
-    width: "36px",
-    height: "36px",
-    borderRadius: "50%",
-    backgroundColor: "#667eea",
-    color: "#ffffff",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontWeight: "600",
-    fontSize: "0.875rem",
-  },
-  userName: {
-    fontSize: "0.95rem",
-    fontWeight: "600",
-    color: "#1a202c",
-  },
-  userEmail: {
-    fontSize: "0.875rem",
-    color: "#718096",
-  },
-  activityList: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "1rem",
-  },
-  activityItem: {
-    display: "flex",
-    gap: "1rem",
-    alignItems: "flex-start",
-  },
-  activityDot: {
-    width: "10px",
-    height: "10px",
-    borderRadius: "50%",
-    backgroundColor: "#667eea",
-    marginTop: "0.25rem",
-    flexShrink: 0,
-  },
-  activityContent: {
-    flex: 1,
-  },
-  activityTitle: {
-    fontSize: "0.95rem",
-    fontWeight: "600",
-    color: "#1a202c",
-    marginBottom: "0.25rem",
-  },
-  activityMeta: {
-    fontSize: "0.875rem",
-    color: "#718096",
-  },
-};

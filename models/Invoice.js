@@ -68,7 +68,6 @@ const InvoiceSchema = new mongoose.Schema(
     invoiceNumber: {
       type: String,
       unique: true,
-      index: true,
     },
     // Status
     status: {

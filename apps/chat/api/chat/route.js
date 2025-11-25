@@ -50,7 +50,17 @@ export async function POST(request) {
       );
     }
 
-    const { message, conversationId } = await request.json();
+    let body;
+    try {
+      body = await request.json();
+    } catch (e) {
+      return NextResponse.json(
+        { error: "Invalid request body" },
+        { status: 400 }
+      );
+    }
+
+    const { message, conversationId } = body;
 
     // If user is authenticated AND has a company, check if they can consume tokens
     // (checks both company credits AND user budget)
@@ -73,14 +83,14 @@ export async function POST(request) {
             reason: canConsume.reason,
             details: canConsume.reason === "company_credits"
               ? {
-                  type: "company_credits",
-                  message: "Company has insufficient credits",
-                  available: canConsume.available,
-                  required: estimatedTokens,
-                  deficit: canConsume.deficit,
-                }
+                type: "company_credits",
+                message: "Company has insufficient credits",
+                available: canConsume.available,
+                required: estimatedTokens,
+                deficit: canConsume.deficit,
+              }
               : canConsume.reason === "user_budget"
-              ? {
+                ? {
                   type: "user_budget",
                   message: "Your budget limit has been exceeded",
                   available: canConsume.available,
@@ -88,7 +98,7 @@ export async function POST(request) {
                   deficit: canConsume.deficit,
                   usage_percentage: canConsume.usage_percentage,
                 }
-              : {
+                : {
                   type: "no_company",
                   message: canConsume.error,
                 },

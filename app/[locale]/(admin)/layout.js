@@ -3,10 +3,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { getUser } from "@/lib/client/auth";
+import LanguageSwitcher from "@/components/common/LanguageSwitcher";
 
 export default function AdminLayout({ children }) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [dashboardTitle, setDashboardTitle] = useState("Dashboard");
@@ -16,20 +20,20 @@ export default function AdminLayout({ children }) {
     const user = getUser();
     setUserRole(user?.role || "user");
     if (user?.role === "admin") {
-      setDashboardTitle("Admin Dashboard");
+      setDashboardTitle(t("title.admin"));
     } else if (user?.role === "manager") {
-      setDashboardTitle("Manager Dashboard");
+      setDashboardTitle(t("title.manager"));
     } else {
-      setDashboardTitle("My Account");
+      setDashboardTitle(t("title.user"));
     }
-  }, []);
+  }, [t]);
 
   const handleLogout = () => {
     // Clear localStorage
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     // Redirect to home page
-    router.push("/");
+    router.push(`/${locale}`);
   };
 
   useEffect(() => {
@@ -77,6 +81,9 @@ export default function AdminLayout({ children }) {
       >
         <div style={styles.sidebarHeader}>
           <h2 style={styles.logo}>{dashboardTitle}</h2>
+          <div style={{ marginTop: "1rem" }}>
+            <LanguageSwitcher />
+          </div>
         </div>
         <nav style={styles.nav}>
           {/* Admin & Manager Navigation */}
@@ -84,60 +91,60 @@ export default function AdminLayout({ children }) {
             <>
               <button
                 onClick={() => {
-                  router.push("/dashboard");
+                  router.push(`/${locale}/dashboard`);
                   if (isMobile) setSidebarOpen(false);
                 }}
                 style={styles.navItem}
               >
-                📊 Dashboard
+                {t("nav.dashboard")}
               </button>
               <button
                 onClick={() => {
-                  router.push("/dashboard/users");
+                  router.push(`/${locale}/dashboard/users`);
                   if (isMobile) setSidebarOpen(false);
                 }}
                 style={styles.navItem}
               >
-                👥 Users
+                {t("nav.users")}
               </button>
               <button
                 onClick={() => {
-                  router.push("/dashboard/conversations");
+                  router.push(`/${locale}/dashboard/conversations`);
                   if (isMobile) setSidebarOpen(false);
                 }}
                 style={styles.navItem}
               >
-                💬 Conversations
+                {t("nav.conversations")}
               </button>
               <button
                 onClick={() => {
-                  router.push("/dashboard/analytics");
+                  router.push(`/${locale}/dashboard/analytics`);
                   if (isMobile) setSidebarOpen(false);
                 }}
                 style={styles.navItem}
               >
-                📈 Analytics
+                {t("nav.analytics")}
               </button>
               {(userRole === "admin" || userRole === "manager") && (
                 <button
                   onClick={() => {
-                    router.push("/dashboard/departments");
+                    router.push(`/${locale}/dashboard/departments`);
                     if (isMobile) setSidebarOpen(false);
                   }}
                   style={styles.navItem}
                 >
-                  🏢 Departments
+                  {t("nav.departments")}
                 </button>
               )}
               {userRole === "admin" && (
                 <button
                   onClick={() => {
-                    router.push("/dashboard/companies");
+                    router.push(`/${locale}/dashboard/companies`);
                     if (isMobile) setSidebarOpen(false);
                   }}
                   style={styles.navItem}
                 >
-                  🏢 Companies
+                  {t("nav.companies")}
                 </button>
               )}
               <div style={styles.navDivider} />
@@ -147,60 +154,60 @@ export default function AdminLayout({ children }) {
           {/* Common Navigation */}
           <button
             onClick={() => {
-              router.push("/");
+              router.push(`/${locale}`);
               if (isMobile) setSidebarOpen(false);
             }}
             style={styles.navItem}
           >
-            🏠 Home
+            {t("nav.home")}
           </button>
           <button
             onClick={() => {
-              router.push("/chat");
+              router.push(`/${locale}/chat`);
               if (isMobile) setSidebarOpen(false);
             }}
             style={styles.navItem}
           >
-            💬 Chat
+            {t("nav.chat")}
           </button>
 
           {/* Regular User Navigation */}
           {userRole === "user" && (
             <button
               onClick={() => {
-                router.push("/dashboard/analytics");
+                router.push(`/${locale}/dashboard/analytics`);
                 if (isMobile) setSidebarOpen(false);
               }}
               style={styles.navItem}
             >
-              📈 My Usage
+              {t("nav.my_usage")}
             </button>
           )}
 
           <button
             onClick={() => {
-              router.push("/settings");
+              router.push(`/${locale}/settings`);
               if (isMobile) setSidebarOpen(false);
             }}
             style={styles.navItem}
           >
-            ⚙️ Settings
+            {t("nav.settings")}
           </button>
           <button
             onClick={() => {
-              router.push("/account");
+              router.push(`/${locale}/account`);
               if (isMobile) setSidebarOpen(false);
             }}
             style={styles.navItem}
           >
-            👤 My Account
+            {t("nav.my_account")}
           </button>
           <div style={styles.navDivider} />
           <button
             onClick={handleLogout}
             style={styles.logoutButton}
           >
-            🚪 Logout
+            {t("nav.logout")}
           </button>
         </nav>
       </aside>

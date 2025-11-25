@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { getUser } from "@/lib/client/auth";
 
 export default function UserTable({ users, onEdit, onDelete, loading }) {
   const router = useRouter();
+  const t = useTranslations("dashboard.users");
   const currentUser = getUser();
   const isManager = currentUser?.role === "manager";
 
@@ -23,7 +25,7 @@ export default function UserTable({ users, onEdit, onDelete, loading }) {
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return "Never";
+    if (!dateString) return t("table.never");
     return new Date(dateString).toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
@@ -41,13 +43,13 @@ export default function UserTable({ users, onEdit, onDelete, loading }) {
   };
 
   if (loading) {
-    return <div style={styles.loading}>Loading users...</div>;
+    return <div style={styles.loading}>{t("table.loading")}</div>;
   }
 
   if (users.length === 0) {
     return (
       <div style={styles.empty}>
-        <p>No users found</p>
+        <p>{t("table.no_users")}</p>
       </div>
     );
   }
@@ -57,16 +59,16 @@ export default function UserTable({ users, onEdit, onDelete, loading }) {
       <table style={styles.table}>
         <thead>
           <tr style={styles.headerRow}>
-            <th style={styles.th}>User</th>
-            <th style={styles.th}>Company</th>
-            <th style={styles.th}>Department</th>
-            <th style={styles.th}>Role</th>
-            <th style={styles.th}>Status</th>
-            <th style={styles.th}>Tokens</th>
-            <th style={styles.th}>Messages</th>
-            <th style={styles.th}>Email Verified</th>
-            <th style={styles.th}>Last Login</th>
-            <th style={styles.th}>Actions</th>
+            <th style={styles.th}>{t("table.name")}</th>
+            <th style={styles.th}>{t("table.company")}</th>
+            <th style={styles.th}>{t("table.department")}</th>
+            <th style={styles.th}>{t("table.role")}</th>
+            <th style={styles.th}>{t("table.status")}</th>
+            <th style={styles.th}>{t("table.tokens")}</th>
+            <th style={styles.th}>{t("table.messages")}</th>
+            <th style={styles.th}>{t("table.email_verified")}</th>
+            <th style={styles.th}>{t("table.last_login")}</th>
+            <th style={styles.th}>{t("table.actions")}</th>
           </tr>
         </thead>
         <tbody>
@@ -95,24 +97,24 @@ export default function UserTable({ users, onEdit, onDelete, loading }) {
                     </div>
                   </div>
                 ) : (
-                  <span style={styles.noCompany}>No company</span>
+                  <span style={styles.noCompany}>{t("table.no_company")}</span>
                 )}
               </td>
               <td style={styles.td}>
                 {user.departmentId ? (
                   <span style={styles.departmentName}>{user.departmentId.name}</span>
                 ) : (
-                  <span style={styles.noDepartment}>No department</span>
+                  <span style={styles.noDepartment}>{t("table.no_department")}</span>
                 )}
               </td>
               <td style={styles.td}>
                 <span style={getRoleBadgeStyle(user.role)}>
-                  {user.role}
+                  {t(`form.roles.${user.role}`)}
                 </span>
               </td>
               <td style={styles.td}>
                 <span style={getStatusBadgeStyle(user.status)}>
-                  {user.status.replace(/_/g, " ")}
+                  {t(`form.statuses.${user.status}`)}
                 </span>
               </td>
               <td style={styles.td}>
@@ -135,16 +137,16 @@ export default function UserTable({ users, onEdit, onDelete, loading }) {
               </td>
               <td style={styles.td}>
                 {user.emailVerified ? (
-                  <span style={styles.verified}>✓ Yes</span>
+                  <span style={styles.verified}>✓ {t("table.yes")}</span>
                 ) : (
-                  <span style={styles.notVerified}>✗ No</span>
+                  <span style={styles.notVerified}>✗ {t("table.no")}</span>
                 )}
               </td>
               <td style={styles.td}>
                 <div>
                   <div>{formatDate(user.lastLoginAt)}</div>
                   <div style={styles.smallText}>
-                    Joined {formatDate(user.createdAt)}
+                    {t("table.joined")} {formatDate(user.createdAt)}
                   </div>
                 </div>
               </td>
@@ -153,7 +155,7 @@ export default function UserTable({ users, onEdit, onDelete, loading }) {
                   <button
                     onClick={() => handleViewDetails(user._id)}
                     style={styles.viewButton}
-                    title="View details"
+                    title={t("form.view_details")}
                   >
                     👁️
                   </button>
@@ -162,21 +164,21 @@ export default function UserTable({ users, onEdit, onDelete, loading }) {
                       <button
                         onClick={() => onEdit(user)}
                         style={styles.editButton}
-                        title="Edit user"
+                        title={t("form.edit_user_tooltip")}
                       >
                         ✏️
                       </button>
                       <button
                         onClick={() => onDelete(user)}
                         style={styles.deleteButton}
-                        title="Delete user"
+                        title={t("form.delete_user_tooltip")}
                       >
                         🗑️
                       </button>
                     </>
                   )}
                   {isManager && (user.role === "manager" || user.role === "admin") && (
-                    <span style={styles.restrictedText} title="Managers cannot edit/delete managers or admins">
+                    <span style={styles.restrictedText} title={t("form.restricted_action")}>
                       🔒
                     </span>
                   )}

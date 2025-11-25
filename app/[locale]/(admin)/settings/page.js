@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { useTranslations, useLocale } from "next-intl";
+
 export default function Settings() {
+  const t = useTranslations("dashboard.settings_page");
+  const locale = useLocale();
   const router = useRouter();
   const [providers, setProviders] = useState([]);
   const [settings, setSettings] = useState([]);
@@ -21,19 +25,19 @@ export default function Settings() {
   async function fetchProviders() {
     try {
       const res = await fetch("/api/settings/providers");
-      if (!res.ok) throw new Error("Failed to fetch providers");
+      if (!res.ok) throw new Error(t("error_fetch_providers"));
       const data = await res.json();
       setProviders(data);
     } catch (err) {
       console.error(err);
-      setError("Failed to load providers");
+      setError(t("error_load_providers"));
     }
   }
 
   async function fetchSettings() {
     try {
       const res = await fetch("/api/settings?category=llm");
-      if (!res.ok) throw new Error("Failed to fetch settings");
+      if (!res.ok) throw new Error(t("error_fetch_settings"));
       const data = await res.json();
       setSettings(data);
     } catch (err) {
@@ -67,10 +71,10 @@ export default function Settings() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Failed to save provider");
+        throw new Error(data.error || t("error_save"));
       }
 
-      setSuccess("Provider configured successfully!");
+      setSuccess(t("success_save"));
       setSelectedProvider(null);
       setFormData({});
       fetchSettings();
@@ -89,9 +93,9 @@ export default function Settings() {
         body: JSON.stringify({ isActive: true }),
       });
 
-      if (!res.ok) throw new Error("Failed to activate provider");
+      if (!res.ok) throw new Error(t("error_activate"));
 
-      setSuccess("Provider activated!");
+      setSuccess(t("success_activate"));
       fetchSettings();
     } catch (err) {
       setError(err.message);
@@ -99,16 +103,16 @@ export default function Settings() {
   }
 
   async function deleteProvider(id) {
-    if (!confirm("Delete this provider configuration?")) return;
+    if (!confirm(t("delete_confirm"))) return;
 
     try {
       const res = await fetch(`/api/settings/${id}`, {
         method: "DELETE",
       });
 
-      if (!res.ok) throw new Error("Failed to delete provider");
+      if (!res.ok) throw new Error(t("error_delete"));
 
-      setSuccess("Provider deleted!");
+      setSuccess(t("success_delete"));
       fetchSettings();
     } catch (err) {
       setError(err.message);
@@ -137,11 +141,11 @@ export default function Settings() {
       <div style={styles.content}>
         <div style={styles.header}>
           <div>
-            <h1 style={styles.title}>Settings</h1>
-            <p style={styles.subtitle}>Configure LLM providers</p>
+            <h1 style={styles.title}>{t("title")}</h1>
+            <p style={styles.subtitle}>{t("subtitle")}</p>
           </div>
-          <button onClick={() => router.push("/chat")} style={styles.backButton}>
-            ← Back to Chat
+          <button onClick={() => router.push(`/${locale}/chat`)} style={styles.backButton}>
+            {t("back_to_chat")}
           </button>
         </div>
 
@@ -151,17 +155,17 @@ export default function Settings() {
         {/* Current Active Provider */}
         {activeProvider && (
           <div style={styles.section}>
-            <h2 style={styles.sectionTitle}>Active Provider</h2>
+            <h2 style={styles.sectionTitle}>{t("active_provider")}</h2>
             <div style={{ ...styles.card, ...styles.activeCard }}>
               <div style={styles.cardHeader}>
-                <span style={styles.badge}>ACTIVE</span>
+                <span style={styles.badge}>{t("active_badge")}</span>
                 <h3 style={styles.cardTitle}>{activeProvider.label}</h3>
               </div>
               <p style={styles.cardDesc}>
-                Provider: {activeProvider.value.provider}
+                {t("provider")}: {activeProvider.value.provider}
               </p>
               <p style={styles.cardDesc}>
-                Model: {activeProvider.value.model || "default"}
+                {t("model")}: {activeProvider.value.model || "default"}
               </p>
             </div>
           </div>
@@ -170,7 +174,7 @@ export default function Settings() {
         {/* Saved Providers */}
         {settings.length > 0 && (
           <div style={styles.section}>
-            <h2 style={styles.sectionTitle}>Saved Configurations</h2>
+            <h2 style={styles.sectionTitle}>{t("saved_configs")}</h2>
             <div style={styles.grid}>
               {settings.map((setting) => (
                 <div
@@ -182,15 +186,15 @@ export default function Settings() {
                 >
                   <div style={styles.cardHeader}>
                     {setting.isActive && (
-                      <span style={styles.badge}>ACTIVE</span>
+                      <span style={styles.badge}>{t("active_badge")}</span>
                     )}
                     <h3 style={styles.cardTitle}>{setting.label}</h3>
                   </div>
                   <p style={styles.cardDesc}>
-                    Provider: {setting.value.provider}
+                    {t("provider")}: {setting.value.provider}
                   </p>
                   <p style={styles.cardDesc}>
-                    Model: {setting.value.model || "default"}
+                    {t("model")}: {setting.value.model || "default"}
                   </p>
                   <div style={styles.cardActions}>
                     {!setting.isActive && (
@@ -198,14 +202,14 @@ export default function Settings() {
                         onClick={() => activateProvider(setting._id)}
                         style={styles.activateButton}
                       >
-                        Activate
+                        {t("activate")}
                       </button>
                     )}
                     <button
                       onClick={() => deleteProvider(setting._id)}
                       style={styles.deleteButton}
                     >
-                      Delete
+                      {t("delete")}
                     </button>
                   </div>
                 </div>
@@ -216,7 +220,7 @@ export default function Settings() {
 
         {/* Add New Provider */}
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Add New Provider</h2>
+          <h2 style={styles.sectionTitle}>{t("add_new")}</h2>
 
           {!selectedProvider ? (
             <div style={styles.grid}>
@@ -228,7 +232,7 @@ export default function Settings() {
                 >
                   <h3 style={styles.cardTitle}>{provider.displayName}</h3>
                   <p style={styles.cardDesc}>{provider.description}</p>
-                  <button style={styles.selectButton}>Configure →</button>
+                  <button style={styles.selectButton}>{t("configure")}</button>
                 </div>
               ))}
             </div>
@@ -236,7 +240,7 @@ export default function Settings() {
             <div style={styles.form}>
               <div style={styles.formHeader}>
                 <h3 style={styles.formTitle}>
-                  Configure {selectedProvider.displayName}
+                  {t("configure_provider", { name: selectedProvider.displayName })}
                 </h3>
                 <button
                   onClick={() => {
@@ -245,7 +249,7 @@ export default function Settings() {
                   }}
                   style={styles.cancelButton}
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
               </div>
 
@@ -313,7 +317,7 @@ export default function Settings() {
                     ...(loading ? styles.submitButtonDisabled : {}),
                   }}
                 >
-                  {loading ? "Saving..." : "Save Configuration"}
+                  {loading ? t("saving") : t("save")}
                 </button>
               </form>
             </div>

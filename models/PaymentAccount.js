@@ -8,7 +8,6 @@ const PaymentAccountSchema = new mongoose.Schema(
       ref: "User",
       required: true,
       unique: true,
-      index: true,
     },
     // Default provider
     defaultPaymentProvider: {
@@ -19,7 +18,6 @@ const PaymentAccountSchema = new mongoose.Schema(
     // Stripe
     stripeCustomerId: {
       type: String,
-      index: true,
       sparse: true,
     },
     stripeDefaultPaymentMethodId: {
@@ -33,7 +31,6 @@ const PaymentAccountSchema = new mongoose.Schema(
     // PayPal
     paypalPayerId: {
       type: String,
-      index: true,
       sparse: true,
     },
     paypalSubscriptionId: {

@@ -70,7 +70,7 @@ export async function GET(request) {
     if (error.message === "Authentication required") {
       return unauthorizedResponse();
     }
-    if (error.message === "Admin access required") {
+    if (error.message === "Admin access required" || error.message === "Manager access required") {
       return forbiddenResponse();
     }
 

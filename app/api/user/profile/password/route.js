@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import User from "@/models/User";
-import { hashPassword, comparePassword } from "@/lib/auth/password";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import {
   requireAuth,
   unauthorizedResponse,
@@ -72,7 +72,7 @@ export async function PUT(request) {
     }
 
     // Verify current password
-    const isValidPassword = await comparePassword(currentPassword, user.password);
+    const isValidPassword = await verifyPassword(currentPassword, user.password);
     if (!isValidPassword) {
       logSecurityEvent("INVALID_PASSWORD_ATTEMPT", {
         userId: authUser.userId,

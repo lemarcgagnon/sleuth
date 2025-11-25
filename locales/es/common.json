@@ -118,5 +118,10 @@
     "showing": "Mostrando",
     "to": "a",
     "results": "resultados"
+  },
+  "auth": {
+    "verify_email": {
+      "resend": "Reenviar correo de verificación"
+    }
   }
 }

@@ -97,7 +97,7 @@ export async function PUT(request, { params }) {
     }
 
     const body = await request.json();
-    const { name, description, plan, settings, billing, contact } = body;
+    const { name, description, plan, status, settings, billing, contact } = body;
 
     // Validate plan if provided
     if (plan && !["free", "starter", "pro", "enterprise"].includes(plan)) {
@@ -107,11 +107,20 @@ export async function PUT(request, { params }) {
       );
     }
 
+    // Validate status if provided
+    if (status && !["active", "suspended", "deleted", "trial"].includes(status)) {
+      return NextResponse.json(
+        { error: "Invalid status" },
+        { status: 400 }
+      );
+    }
+
     // Build updates object
     const updates = {};
     if (name !== undefined) updates.name = sanitizeInput(name);
     if (description !== undefined) updates.description = sanitizeInput(description);
     if (plan !== undefined) updates.plan = plan;
+    if (status !== undefined) updates.status = status;
     if (settings !== undefined) updates.settings = settings;
     if (billing !== undefined) updates.billing = billing;
     if (contact !== undefined) updates.contact = contact;

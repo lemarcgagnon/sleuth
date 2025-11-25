@@ -2,21 +2,36 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import Loading from "@/components/common/Loading";
 import ErrorBox from "@/components/common/ErrorBox";
 import { authFetch, isAuthenticated, isManager, getUser } from "@/lib/client/auth";
 
 export default function AnalyticsPage() {
+  const t = useTranslations("dashboard");
+  const locale = useLocale();
   const router = useRouter();
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+
+  // UI State
+  const [ui, setUI] = useState({
+    loading: true,
+    error: null
+  });
+
+  // Data State
+  const [data, setData] = useState({
+    stats: {},
+    chartData: []
+  });
+
+  // Filters
+  const [timeRange, setTimeRange] = useState('week');
   const [userRole, setUserRole] = useState("user");
 
   useEffect(() => {
     // Check authentication
     if (!isAuthenticated()) {
-      router.push("/login");
+      router.push(`/${locale}/login`);
       return;
     }
 
@@ -28,8 +43,7 @@ export default function AnalyticsPage() {
 
   const fetchAnalytics = async () => {
     try {
-      setLoading(true);
-      setError(null);
+      setUI(prev => ({ ...prev, loading: true, error: null }));
 
       const user = getUser();
 
@@ -37,86 +51,86 @@ export default function AnalyticsPage() {
       if (user?.role === "user") {
         const response = await authFetch("/api/me");
         if (!response.ok) {
-          throw new Error("Failed to fetch your usage data");
+          throw new Error(t("error.fetch_your_usage"));
         }
-        const data = await response.json();
-        setStats(data);
+        const responseData = await response.json();
+        setData(prev => ({ ...prev, stats: responseData }));
       } else {
         const response = await authFetch("/api/admin/stats");
         if (!response.ok) {
-          throw new Error("Failed to fetch analytics");
+          throw new Error(t("error.fetch_analytics"));
         }
-        const data = await response.json();
-        setStats(data);
+        const responseData = await response.json();
+        setData(prev => ({ ...prev, stats: responseData }));
       }
     } catch (err) {
-      setError(err.message);
+      setUI(prev => ({ ...prev, error: err.message }));
     } finally {
-      setLoading(false);
+      setUI(prev => ({ ...prev, loading: false }));
     }
   };
 
-  if (loading) {
+  if (ui.loading) {
     return <Loading />;
   }
 
-  if (error) {
-    return <ErrorBox message={error} onClose={() => setError(null)} />;
+  if (ui.error) {
+    return <ErrorBox message={ui.error} onClose={() => setUI(prev => ({ ...prev, error: null }))} />;
   }
 
   // Regular user view - show their personal usage
   if (userRole === "user") {
-    const usage = stats?.usage || {};
+    const usage = data.stats?.usage || {};
     const tokenUsagePercent = usage.tokens?.limit > 0
       ? ((usage.tokens?.used / usage.tokens?.limit) * 100).toFixed(1)
       : 0;
 
     return (
       <div style={styles.container}>
-        <h1 style={styles.title}>My Usage</h1>
+        <h1 style={styles.title}>{t("analytics.my_usage")}</h1>
         <p style={styles.subtitle}>
-          Track your conversations and token usage
+          {t("analytics.my_usage_subtitle")}
         </p>
 
         {/* Token Usage */}
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Token Usage</h2>
+          <h2 style={styles.sectionTitle}>{t("analytics.token_usage")}</h2>
           <div style={styles.grid}>
             <div style={styles.metricCard}>
-              <div style={styles.metricLabel}>Tokens Used</div>
+              <div style={styles.metricLabel}>{t("analytics.tokens_used")}</div>
               <div style={styles.metricValue}>
                 {usage.tokens?.used?.toLocaleString() || 0}
               </div>
               <div style={styles.metricSubtext}>
-                of {usage.tokens?.limit?.toLocaleString() || 0} limit
+                {t("analytics.of_limit", { limit: usage.tokens?.limit?.toLocaleString() || 0 })}
               </div>
             </div>
 
             <div style={styles.metricCard}>
-              <div style={styles.metricLabel}>Tokens Remaining</div>
+              <div style={styles.metricLabel}>{t("analytics.tokens_remaining")}</div>
               <div style={styles.metricValue}>
                 {(usage.tokens?.balance || 0).toLocaleString()}
               </div>
               <div style={styles.metricSubtext}>
-                Available balance
+                {t("analytics.available_balance")}
               </div>
             </div>
 
             <div style={styles.metricCard}>
-              <div style={styles.metricLabel}>Usage Percentage</div>
+              <div style={styles.metricLabel}>{t("analytics.usage_percentage")}</div>
               <div style={styles.metricValue}>{tokenUsagePercent}%</div>
               <div style={styles.metricSubtext}>
-                Of your token limit
+                {t("analytics.of_token_limit")}
               </div>
             </div>
 
             <div style={styles.metricCard}>
-              <div style={styles.metricLabel}>Total Spent</div>
+              <div style={styles.metricLabel}>{t("analytics.total_spent")}</div>
               <div style={styles.metricValue}>
                 ${(usage.totals?.spent || 0).toFixed(2)}
               </div>
               <div style={styles.metricSubtext}>
-                Lifetime spending
+                {t("analytics.lifetime_spending")}
               </div>
             </div>
           </div>
@@ -124,47 +138,47 @@ export default function AnalyticsPage() {
 
         {/* Activity Stats */}
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Activity Overview</h2>
+          <h2 style={styles.sectionTitle}>{t("analytics.activity_overview")}</h2>
           <div style={styles.grid}>
             <div style={styles.metricCard}>
-              <div style={styles.metricLabel}>Total Conversations</div>
+              <div style={styles.metricLabel}>{t("analytics.total_conversations")}</div>
               <div style={styles.metricValue}>
                 {usage.totals?.conversations || 0}
               </div>
               <div style={styles.metricSubtext}>
-                All time
+                {t("analytics.all_time")}
               </div>
             </div>
 
             <div style={styles.metricCard}>
-              <div style={styles.metricLabel}>Total Messages</div>
+              <div style={styles.metricLabel}>{t("analytics.total_messages")}</div>
               <div style={styles.metricValue}>
                 {usage.totals?.messages || 0}
               </div>
               <div style={styles.metricSubtext}>
-                Sent and received
+                {t("analytics.sent_received")}
               </div>
             </div>
 
             <div style={styles.metricCard}>
-              <div style={styles.metricLabel}>Tokens Used (Total)</div>
+              <div style={styles.metricLabel}>{t("analytics.tokens_used_total")}</div>
               <div style={styles.metricValue}>
                 {(usage.totals?.tokensUsed || 0).toLocaleString()}
               </div>
               <div style={styles.metricSubtext}>
-                All conversations
+                {t("analytics.all_conversations")}
               </div>
             </div>
 
             <div style={styles.metricCard}>
-              <div style={styles.metricLabel}>Avg Tokens per Message</div>
+              <div style={styles.metricLabel}>{t("analytics.avg_tokens_per_message")}</div>
               <div style={styles.metricValue}>
                 {usage.totals?.messages > 0
                   ? ((usage.totals?.tokensUsed / usage.totals?.messages) || 0).toFixed(0)
                   : 0}
               </div>
               <div style={styles.metricSubtext}>
-                Average usage
+                {t("analytics.average_usage")}
               </div>
             </div>
           </div>
@@ -172,19 +186,19 @@ export default function AnalyticsPage() {
 
         {/* Quick Actions */}
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Quick Actions</h2>
+          <h2 style={styles.sectionTitle}>{t("analytics.quick_actions")}</h2>
           <div style={styles.actionButtons}>
             <button
-              onClick={() => router.push("/chat")}
+              onClick={() => router.push(`/${locale}/chat`)}
               style={styles.actionButton}
             >
-              💬 Start New Chat
+              {t("analytics.start_new_chat")}
             </button>
             <button
-              onClick={() => router.push("/account")}
+              onClick={() => router.push(`/${locale}/account`)}
               style={styles.actionButton}
             >
-              ⚙️ Manage Account
+              {t("analytics.manage_account")}
             </button>
           </div>
         </div>
@@ -199,86 +213,86 @@ export default function AnalyticsPage() {
   };
 
   const userGrowthRate = calculateGrowthRate(
-    stats?.users.newThisMonth || 0,
-    stats?.users.total || 1
+    data.stats?.users.newThisMonth || 0,
+    data.stats?.users.total || 1
   );
   const convGrowthRate = calculateGrowthRate(
-    stats?.conversations.thisMonth || 0,
-    stats?.conversations.total || 1
+    data.stats?.conversations.thisMonth || 0,
+    data.stats?.conversations.total || 1
   );
   const msgGrowthRate = calculateGrowthRate(
-    stats?.messages.thisMonth || 0,
-    stats?.messages.total || 1
+    data.stats?.messages.thisMonth || 0,
+    data.stats?.messages.total || 1
   );
 
   const avgMessagesPerUser =
-    stats?.users.total > 0
-      ? (stats?.messages.total / stats?.users.total).toFixed(1)
+    data.stats?.users.total > 0
+      ? (data.stats?.messages.total / data.stats?.users.total).toFixed(1)
       : 0;
 
   const avgConversationsPerUser =
-    stats?.users.total > 0
-      ? (stats?.conversations.total / stats?.users.total).toFixed(1)
+    data.stats?.users.total > 0
+      ? (data.stats?.conversations.total / data.stats?.users.total).toFixed(1)
       : 0;
 
   const avgMessagesPerConversation =
-    stats?.conversations.total > 0
-      ? (stats?.messages.total / stats?.conversations.total).toFixed(1)
+    data.stats?.conversations.total > 0
+      ? (data.stats?.messages.total / data.stats?.conversations.total).toFixed(1)
       : 0;
 
   const activeUserRate =
-    stats?.users.total > 0
-      ? ((stats?.users.active / stats?.users.total) * 100).toFixed(1)
+    data.stats?.users.total > 0
+      ? ((data.stats?.users.active / data.stats?.users.total) * 100).toFixed(1)
       : 0;
 
   return (
     <div style={styles.container}>
-      <h1 style={styles.title}>Analytics</h1>
+      <h1 style={styles.title}>{t("analytics.title")}</h1>
       <p style={styles.subtitle}>
-        Insights and metrics about your application usage
+        {t("analytics.subtitle")}
       </p>
 
       {/* Growth Metrics */}
       <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>Growth Metrics</h2>
+        <h2 style={styles.sectionTitle}>{t("analytics.growth_metrics")}</h2>
         <div style={styles.grid}>
           <div style={styles.metricCard}>
-            <div style={styles.metricLabel}>User Growth (This Month)</div>
+            <div style={styles.metricLabel}>{t("analytics.user_growth_month")}</div>
             <div style={styles.metricValue}>
-              {stats?.users.newThisMonth || 0}
+              {data.stats?.users.newThisMonth || 0}
             </div>
             <div style={styles.metricSubtext}>
-              {userGrowthRate}% of total users
+              {t("analytics.percent_total_users", { percent: userGrowthRate })}
             </div>
           </div>
 
           <div style={styles.metricCard}>
             <div style={styles.metricLabel}>
-              Conversation Growth (This Month)
+              {t("analytics.conv_growth_month")}
             </div>
             <div style={styles.metricValue}>
-              {stats?.conversations.thisMonth || 0}
+              {data.stats?.conversations.thisMonth || 0}
             </div>
             <div style={styles.metricSubtext}>
-              {convGrowthRate}% of total conversations
+              {t("analytics.percent_total_conversations", { percent: convGrowthRate })}
             </div>
           </div>
 
           <div style={styles.metricCard}>
-            <div style={styles.metricLabel}>Message Growth (This Month)</div>
+            <div style={styles.metricLabel}>{t("analytics.msg_growth_month")}</div>
             <div style={styles.metricValue}>
-              {stats?.messages.thisMonth || 0}
+              {data.stats?.messages.thisMonth || 0}
             </div>
             <div style={styles.metricSubtext}>
-              {msgGrowthRate}% of total messages
+              {t("analytics.percent_total_messages", { percent: msgGrowthRate })}
             </div>
           </div>
 
           <div style={styles.metricCard}>
-            <div style={styles.metricLabel}>Active User Rate</div>
+            <div style={styles.metricLabel}>{t("analytics.active_user_rate")}</div>
             <div style={styles.metricValue}>{activeUserRate}%</div>
             <div style={styles.metricSubtext}>
-              {stats?.users.active || 0} of {stats?.users.total || 0} users
+              {t("analytics.of_total", { total: data.stats?.users.total || 0 }).replace('{count}', data.stats?.users.active || 0)}
             </div>
           </div>
         </div>
@@ -286,51 +300,51 @@ export default function AnalyticsPage() {
 
       {/* Engagement Metrics */}
       <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>Engagement Metrics</h2>
+        <h2 style={styles.sectionTitle}>{t("analytics.engagement_metrics")}</h2>
         <div style={styles.grid}>
           <div style={styles.metricCard}>
-            <div style={styles.metricLabel}>Avg Messages Per User</div>
+            <div style={styles.metricLabel}>{t("analytics.avg_messages_per_user")}</div>
             <div style={styles.metricValue}>{avgMessagesPerUser}</div>
             <div style={styles.metricSubtext}>
-              {stats?.messages.total || 0} total messages
+              {t("analytics.messages_count_text", { count: data.stats?.messages.total || 0 })}
             </div>
           </div>
 
           <div style={styles.metricCard}>
-            <div style={styles.metricLabel}>Avg Conversations Per User</div>
+            <div style={styles.metricLabel}>{t("analytics.avg_conversations_per_user")}</div>
             <div style={styles.metricValue}>{avgConversationsPerUser}</div>
             <div style={styles.metricSubtext}>
-              {stats?.conversations.total || 0} total conversations
+              {t("analytics.conversations_count_text", { count: data.stats?.conversations.total || 0 })}
             </div>
           </div>
 
           <div style={styles.metricCard}>
-            <div style={styles.metricLabel}>Avg Messages Per Conversation</div>
+            <div style={styles.metricLabel}>{t("analytics.avg_messages_per_conversation")}</div>
             <div style={styles.metricValue}>{avgMessagesPerConversation}</div>
             <div style={styles.metricSubtext}>
-              Across all conversations
+              {t("analytics.across_all_conversations")}
             </div>
           </div>
 
           <div style={styles.metricCard}>
-            <div style={styles.metricLabel}>User vs Assistant Messages</div>
+            <div style={styles.metricLabel}>{t("analytics.user_vs_assistant")}</div>
             <div style={styles.metricValue}>
-              {stats?.messages.userMessages || 0} /{" "}
-              {stats?.messages.assistantMessages || 0}
+              {data.stats?.messages.userMessages || 0} /{" "}
+              {data.stats?.messages.assistantMessages || 0}
             </div>
-            <div style={styles.metricSubtext}>User / Assistant</div>
+            <div style={styles.metricSubtext}>{t("analytics.user_assistant_split")}</div>
           </div>
         </div>
       </div>
 
       {/* User Distribution */}
       <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>User Distribution</h2>
+        <h2 style={styles.sectionTitle}>{t("analytics.user_distribution")}</h2>
         <div style={styles.distributionGrid}>
           <div style={styles.distributionCard}>
-            <div style={styles.distributionLabel}>Total Users</div>
+            <div style={styles.distributionLabel}>{t("analytics.total_users")}</div>
             <div style={styles.distributionValue}>
-              {stats?.users.total || 0}
+              {data.stats?.users.total || 0}
             </div>
             <div style={styles.distributionBar}>
               <div
@@ -344,9 +358,9 @@ export default function AnalyticsPage() {
           </div>
 
           <div style={styles.distributionCard}>
-            <div style={styles.distributionLabel}>Active Users</div>
+            <div style={styles.distributionLabel}>{t("analytics.active_users")}</div>
             <div style={styles.distributionValue}>
-              {stats?.users.active || 0}
+              {data.stats?.users.active || 0}
             </div>
             <div style={styles.distributionBar}>
               <div
@@ -360,19 +374,18 @@ export default function AnalyticsPage() {
           </div>
 
           <div style={styles.distributionCard}>
-            <div style={styles.distributionLabel}>Admin Users</div>
+            <div style={styles.distributionLabel}>{t("analytics.admin_users")}</div>
             <div style={styles.distributionValue}>
-              {stats?.users.admins || 0}
+              {data.stats?.users.admins || 0}
             </div>
             <div style={styles.distributionBar}>
               <div
                 style={{
                   ...styles.distributionBarFill,
-                  width: `${
-                    stats?.users.total > 0
-                      ? (stats?.users.admins / stats?.users.total) * 100
-                      : 0
-                  }%`,
+                  width: `${data.stats?.users.total > 0
+                    ? (data.stats?.users.admins / data.stats?.users.total) * 100
+                    : 0
+                    }%`,
                   backgroundColor: "#ed8936",
                 }}
               />
@@ -382,11 +395,11 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Top Performers */}
-      {stats?.topUsers && stats.topUsers.length > 0 && (
+      {data.stats?.topUsers && data.stats.topUsers.length > 0 && (
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Top Active Users</h2>
+          <h2 style={styles.sectionTitle}>{t("analytics.top_active_users")}</h2>
           <div style={styles.rankingList}>
-            {stats.topUsers.map((user, index) => (
+            {data.stats.topUsers.map((user, index) => (
               <div key={index} style={styles.rankingItem}>
                 <div style={styles.rankingRank}>#{index + 1}</div>
                 <div style={styles.rankingInfo}>
@@ -398,13 +411,13 @@ export default function AnalyticsPage() {
                     <div style={styles.rankingStatValue}>
                       {user.totalMessages || 0}
                     </div>
-                    <div style={styles.rankingStatLabel}>Messages</div>
+                    <div style={styles.rankingStatLabel}>{t("tables.messages")}</div>
                   </div>
                   <div style={styles.rankingStat}>
                     <div style={styles.rankingStatValue}>
                       {user.totalConversations || 0}
                     </div>
-                    <div style={styles.rankingStatLabel}>Conversations</div>
+                    <div style={styles.rankingStatLabel}>{t("tables.conversations")}</div>
                   </div>
                 </div>
               </div>
@@ -415,27 +428,27 @@ export default function AnalyticsPage() {
 
       {/* System Health */}
       <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>System Health</h2>
+        <h2 style={styles.sectionTitle}>{t("analytics.system_health")}</h2>
         <div style={styles.healthGrid}>
           <div style={styles.healthCard}>
             <div style={styles.healthIcon}>✓</div>
-            <div style={styles.healthLabel}>Database Status</div>
-            <div style={styles.healthValue}>Operational</div>
+            <div style={styles.healthLabel}>{t("analytics.database_status")}</div>
+            <div style={styles.healthValue}>{t("analytics.operational")}</div>
           </div>
 
           <div style={styles.healthCard}>
             <div style={styles.healthIcon}>✓</div>
-            <div style={styles.healthLabel}>API Status</div>
-            <div style={styles.healthValue}>Operational</div>
+            <div style={styles.healthLabel}>{t("analytics.api_status")}</div>
+            <div style={styles.healthValue}>{t("analytics.operational")}</div>
           </div>
 
           <div style={styles.healthCard}>
             <div style={styles.healthIcon}>📊</div>
-            <div style={styles.healthLabel}>Total Records</div>
+            <div style={styles.healthLabel}>{t("analytics.total_records")}</div>
             <div style={styles.healthValue}>
-              {(stats?.users.total || 0) +
-                (stats?.conversations.total || 0) +
-                (stats?.messages.total || 0)}
+              {(data.stats?.users.total || 0) +
+                (data.stats?.conversations.total || 0) +
+                (data.stats?.messages.total || 0)}
             </div>
           </div>
         </div>

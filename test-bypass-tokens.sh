@@ -71,6 +71,8 @@ test_endpoint "USER" "$USER_TOKEN" "/api/me/budget" "GET" "200"
 test_endpoint "USER" "$USER_TOKEN" "/api/me/usage" "GET" "200"
 test_endpoint "USER" "$USER_TOKEN" "/api/company/users" "GET" "403"
 test_endpoint "USER" "$USER_TOKEN" "/api/admin/companies" "GET" "403"
+test_endpoint "USER" "$USER_TOKEN" "/api/conversations" "GET" "200"
+test_endpoint "USER" "$USER_TOKEN" "/api/chat" "POST" "400" # Expected 400 (Missing body)
 echo ""
 
 echo -e "${GREEN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
