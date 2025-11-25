@@ -7,12 +7,10 @@ const PaymentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
     invoiceId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Invoice",
-      index: true,
     },
     subscriptionId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -30,7 +28,6 @@ const PaymentSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      index: true,
       // Stripe: charge ID or payment intent ID
       // PayPal: transaction ID or order ID
     },
